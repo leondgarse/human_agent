@@ -49,6 +49,8 @@ IndexResult buildIndex(Directory dir) {
         'version': s.version,
         'lessons': s.lessons.length,
         'drills': s.drillCount,
+        if (s.videoCount > 0) 'videos': s.videoCount,
+        if (s.routines.isNotEmpty) 'routines': s.routines.length,
       });
     } on SkillFormatException catch (e) {
       errors.add('$name: $e');

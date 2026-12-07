@@ -12,23 +12,31 @@ Phone-first; desktop/web render a 520 px column. See README.md for the overview 
 - `lib/services/skill_parser.dart`: parser. Throws `SkillFormatException(message, line)`.
   Headings: `#` title, `##` unit, `###` lesson (`{id: …}` pins the id), `####` step
   (`Learn|Read|Tip|学习`, `Quiz|Question|测验`, `Drill|Practice|Exercise|练习`, optional
-  `: title`, drill attrs `{reps, sets, time}`). Headings inside ``` fences are ignored.
+  `: title`, drill attrs `{reps, sets, time, log}`). Headings inside ``` fences are ignored.
+  Video lines `▶ [caption](url) {to: m:ss}` become `SkillStep.videos` (start from `t=`).
+  Frontmatter `metrics:` → `Skill.metrics`. A `## Routines` section (not a unit) holds
+  `### Title {every: day|week, times, after: lesson-id, log: ids}` → `Skill.routines`.
 - `lib/services/skill_index.dart` + `tool/build_index.dart`: validate `skills/*.md`, write
   `skills/index.json`. File name must equal `<id>.md`. Pure Dart.
 - `lib/services/catalog.dart`: bundled skills (AssetManifest `skills/*.md`) merged with the
   GitHub registry (`raw.githubusercontent.com/leondgarse/human_agent/main/skills/index.json`);
   newer `version` wins. `shareToRegistryUri` → GitHub "new file" page for PRs.
 - `lib/state/progress.dart`: `AppData` (installed markdown, completed lessons, reviews,
-  xpByDay, daily goal) + pure logic: streaks, Leitner review (`reviewIntervals`
-  1/2/4/8/16/32 days; hard→box 0, ok +1, easy +2), `practiceDeck`, `dueItems`, `planSession`.
+  xpByDay, daily goal, `logs`) + pure logic: streaks, Leitner review (`reviewIntervals`
+  1/2/4/8/16/32 days; hard→box 0, ok +1, easy +2), `practiceDeck`, `dueItems`, `planSession`,
+  `routineStatuses` (a routine is "done" via `LogEntry`s with its `routineId` in the
+  current day / Monday-based week), `best`/`latest` metric values.
 - `lib/state/app_state.dart`: `appProvider` (AsyncNotifier, persisted as JSON under
   prefs key `hap.v2`), `installedSkillsProvider`, `currentSkillProvider`,
   `dueCountProvider`, `clockProvider` (override in tests to control "today").
-- `lib/ui/`: `shell.dart` (tabs, `tabProvider`), `learn_tab.dart` (path, onboarding,
-  skill switcher), `session_screens.dart` (LessonScreen, PracticeScreen, CompleteScreen),
-  `step_runner.dart` (step views, DrillTracker), `explore_tab.dart` (+ ImportSheet),
-  `profile_tab.dart`, `skill_editor.dart`, `widgets.dart` (ChunkyButton, Panel, …),
-  `theme.dart` (`C` colours).
+- `lib/ui/`: `shell.dart` (tabs Learn/Today/Log/Explore/Profile, `tabProvider`),
+  `learn_tab.dart` (path, plan banner, onboarding, skill switcher), `today_tab.dart`
+  (routines + review), `log_tab.dart` (metric trends `TrendChart`, history),
+  `routines.dart` (RoutineCard/sheet, RoutineScreen, LogEntryScreen), `session_screens.dart`
+  (LessonScreen, PracticeScreen, CompleteScreen), `step_runner.dart` (step views with
+  `StepMode` lesson/practice/routine, DrillTracker), `media.dart` (VideoCard, metric
+  input parsing; `thumbnailImage` is swappable for screenshot tests), `explore_tab.dart`
+  (+ ImportSheet), `profile_tab.dart`, `skill_editor.dart`, `widgets.dart`, `theme.dart`.
 
 ## Conventions
 
@@ -36,7 +44,9 @@ Phone-first; desktop/web render a 520 px column. See README.md for the overview 
   `skillId/lessonId/stepIndex`. Renaming lessons or reordering steps orphans progress,
   so tell skill authors to use `{id: …}`.
 - Lessons unlock strictly in order (`AppData.nextLesson`).
-- XP: lesson 10 (+5 perfect, replay 5), practice item 2.
+- XP: lesson 10 (+5 perfect, replay 5), practice item 2, routine 10, free log entry 5,
+  values logged inside a lesson 0.
+- Videos open externally (`url_launcher`); there is no in-app player.
 - Respect reduce-motion (`MediaQuery.disableAnimationsOf`) for looping animations;
   widget tests rely on it to let `pumpAndSettle` finish.
 - Monospace text needs `fontFamilyFallback: monoFallback` (Apple has no 'monospace').

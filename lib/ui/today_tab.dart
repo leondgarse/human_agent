@@ -4,13 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/skill.dart';
 import '../state/app_state.dart';
 import '../state/progress.dart';
+import 'routines.dart';
 import 'session_screens.dart';
 import 'shell.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
-class PracticeTab extends ConsumerWidget {
-  const PracticeTab({super.key});
+/// Today: routines to do and spaced review.
+class TodayTab extends ConsumerWidget {
+  const TodayTab({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -19,6 +21,10 @@ class PracticeTab extends ConsumerWidget {
     final today = ref.watch(todayProvider);
     final deck = practiceDeck(data, skills);
     final due = dueItems(data, skills, today);
+    final routines = routineStatuses(data, skills, today);
+    final open = routines.where((r) => r.unlocked).toList();
+    final locked = routines.where((r) => !r.unlocked).toList();
+    final multiSkill = routines.map((r) => r.skill.id).toSet().length > 1;
 
     void start(List<PracticeItem> items) {
       if (items.isEmpty) return;
@@ -28,26 +34,27 @@ class PracticeTab extends ConsumerWidget {
       ));
     }
 
+    final nothing = deck.isEmpty && routines.isEmpty;
+
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
           children: [
-            Text('Practice', style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: 4),
-            const Text(
-              'Drills and quizzes from finished lessons come back just before you forget them.',
-              style: TextStyle(color: C.inkSoft, fontSize: 15, height: 1.4),
-            ),
+            Text('Today', style: Theme.of(context).textTheme.headlineMedium),
+            const SizedBox(height: 2),
+            Text(longDate(parseDay(today)),
+                style: const TextStyle(color: C.inkSoft, fontSize: 15)),
             const SizedBox(height: 20),
-            if (deck.isEmpty)
+            if (nothing)
               Panel(
                 child: EmptyState(
-                  icon: Icons.fitness_center_rounded,
-                  title: 'Nothing to practise yet',
+                  icon: Icons.today_rounded,
+                  title: 'Nothing for today yet',
                   message:
-                      'Finish a lesson and its drills and quizzes will show up here.',
+                      'Finish a lesson and its drills come back here for review. '
+                      'Skills with routines also list their daily and weekly tasks.',
                   action: ChunkyButton(
                     label: 'Start a lesson',
                     expand: false,
@@ -55,40 +62,85 @@ class PracticeTab extends ConsumerWidget {
                         ref.read(tabProvider.notifier).go(AppTab.learn),
                   ),
                 ),
-              )
-            else ...[
+              ),
+            if (open.isNotEmpty) ...[
+              _SectionTitle('Routines',
+                  trailing:
+                      '${open.where((r) => r.complete).length}/${open.length} done'),
+              for (final r in open) ...[
+                RoutineCard(status: r, today: today, showSkill: multiSkill),
+                const SizedBox(height: 10),
+              ],
+              const SizedBox(height: 14),
+            ],
+            if (deck.isNotEmpty) ...[
+              const _SectionTitle('Review'),
               _TodayCard(
                 dueCount: due.length,
                 deckSize: deck.length,
                 onStart: () => start(planSession(data, skills, today)),
               ),
-              const SizedBox(height: 24),
-              const Text('BY SKILL',
-                  style: TextStyle(
-                      color: C.inkSoft,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.2,
-                      fontSize: 13)),
-              const SizedBox(height: 10),
-              for (final s in skills)
-                if (practiceDeck(data, [s]).isNotEmpty) ...[
-                  _SkillPracticeRow(
-                    skill: s,
-                    due: dueItems(data, [s], today).length,
-                    total: practiceDeck(data, [s]).length,
-                    onTap: () => start(planSession(data, [s], today)),
-                  ),
-                  const SizedBox(height: 10),
-                ],
+              const SizedBox(height: 12),
+              if (skills.where((s) => practiceDeck(data, [s]).isNotEmpty).length > 1)
+                for (final s in skills)
+                  if (practiceDeck(data, [s]).isNotEmpty) ...[
+                    _SkillPracticeRow(
+                      skill: s,
+                      due: dueItems(data, [s], today).length,
+                      total: practiceDeck(data, [s]).length,
+                      onTap: () => start(planSession(data, [s], today)),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
               const SizedBox(height: 14),
-              const _HowItWorks(),
             ],
+            if (locked.isNotEmpty) ...[
+              const _SectionTitle('Coming up'),
+              for (final r in locked) ...[
+                RoutineCard(status: r, today: today, showSkill: multiSkill),
+                const SizedBox(height: 10),
+              ],
+              const SizedBox(height: 14),
+            ],
+            if (deck.isNotEmpty) const _HowItWorks(),
           ],
         ),
       ),
     );
   }
 }
+
+class _SectionTitle extends StatelessWidget {
+  final String text;
+  final String? trailing;
+
+  const _SectionTitle(this.text, {this.trailing});
+
+  @override
+  Widget build(BuildContext context) {
+    const style = TextStyle(
+        color: C.inkSoft,
+        fontWeight: FontWeight.w800,
+        letterSpacing: 1.2,
+        fontSize: 13);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(children: [
+        Expanded(child: Text(text.toUpperCase(), style: style)),
+        if (trailing != null) Text(trailing!, style: style),
+      ]),
+    );
+  }
+}
+
+const _weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const _months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/// "Monday, 7 December".
+String longDate(DateTime d) => '${_weekdays[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]}';
+
+/// "7 Dec".
+String shortDate(DateTime d) => '${d.day} ${_months[d.month - 1].substring(0, 3)}';
 
 class _TodayCard extends StatelessWidget {
   final int dueCount;

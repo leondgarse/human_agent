@@ -15,6 +15,7 @@ import 'package:human_agent_protocol/main.dart';
 import 'package:human_agent_protocol/services/catalog.dart';
 import 'package:human_agent_protocol/state/app_state.dart';
 import 'package:human_agent_protocol/state/progress.dart';
+import 'package:human_agent_protocol/ui/media.dart';
 import 'package:human_agent_protocol/ui/profile_tab.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -53,6 +54,17 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
 
+    // Video thumbnails: download them first into build/thumbs/<id>.jpg
+    // (see README); missing ones show the placeholder.
+    thumbnailImage = (url) {
+      final id = RegExp(r'/vi/([^/]+)/').firstMatch(url)?.group(1);
+      final f = File('build/thumbs/$id.jpg');
+      return f.existsSync()
+          ? MemoryImage(f.readAsBytesSync())
+          : MemoryImage(Uint8List(0));
+    };
+    addTearDown(() => thumbnailImage = NetworkImage.new);
+
     final swim = await rootBundle.loadString('skills/freestyle_swimming.md');
     final guitar = await rootBundle.loadString('skills/guitar_basics.md');
     final today = DateTime(2026, 1, 20, 9);
@@ -65,7 +77,7 @@ void main() {
       installed: {'freestyle_swimming': swim, 'guitar_basics': guitar},
       currentSkillId: 'freestyle_swimming',
       completedLessons: {
-        'freestyle_swimming': {'breathe-out-underwater', 'float-and-glide', 'streamline'},
+        'freestyle_swimming': {'breathe-out-underwater', 'float-and-glide', 'head-and-body-line'},
         'guitar_basics': {'hold-the-guitar'},
       },
       reviews: {
@@ -74,6 +86,37 @@ void main() {
         'freestyle_swimming/float-and-glide/2': const ReviewState(box: 2, due: '2026-01-25'),
       },
       xpByDay: xp,
+      logs: [
+        for (final (i, (d, dist, glide, strokes)) in [
+          (19, 300.0, 6.0, 25.0),
+          (16, 350.0, 6.5, 24.0),
+          (12, 400.0, 7.0, 24.0),
+          (9, 400.0, 7.5, 22.0),
+          (5, 500.0, 7.0, 22.0),
+          (2, 550.0, 8.0, 21.0),
+        ].indexed)
+          LogEntry(
+            id: 'seed$i',
+            skillId: 'freestyle_swimming',
+            day: dayKey(today.subtract(Duration(days: d))),
+            routineId: 'pool-session-technique',
+            values: {
+              'distance': dist,
+              'time': 1800 + i * 120.0,
+              'glide': glide,
+              'strokes': strokes,
+              'effort': 6,
+            },
+            note: i == 5 ? 'Glide felt longer with chest pressed down.' : null,
+          ),
+        for (final d in [1, 2, 4, 5, 6])
+          LogEntry(
+            id: 'dry$d',
+            skillId: 'freestyle_swimming',
+            day: dayKey(today.subtract(Duration(days: d))),
+            routineId: 'dryland-rotation-and-mobility',
+          ),
+      ],
     );
     SharedPreferences.setMockInitialValues({'hap.v2': data.toJsonString()});
 
@@ -96,6 +139,9 @@ void main() {
     await tester.pumpAndSettle();
 
     Future<void> shot(String name) async {
+      await tester.pumpAndSettle();
+      // Let thumbnails decode (real async), then rebuild.
+      await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 400)));
       await tester.pumpAndSettle();
       await tester.runAsync(() async {
         final b = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -139,8 +185,40 @@ void main() {
     await tester.tap(find.text('CONTINUE'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Practice'));
-    await shot('practice');
+    await tester.tap(find.text('Today'));
+    await shot('today');
+    await tester.tap(find.text('Pool session: technique'));
+    await shot('routine_sheet');
+    await tester.tap(find.text('START'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('DONE'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '8.5');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await shot('routine_step');
+    await tester.ensureVisible(find.text('DONE'));
+    await tester.tap(find.text('DONE'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Log it'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, 'Distance'), '600');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await shot('log_form');
+    await tester.tap(find.text('MARK DONE'));
+    await tester.pumpAndSettle();
+    await shot('routine_complete');
+    await tester.tap(find.text('CONTINUE'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Log'));
+    await shot('log');
+
+    await tester.tap(find.text('Today'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('START PRACTICE'), 300,
+        scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('START PRACTICE'));
     await tester.pumpAndSettle();
     await shot('practice_session');

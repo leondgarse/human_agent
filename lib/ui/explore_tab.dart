@@ -191,6 +191,8 @@ class _CatalogCard extends ConsumerWidget {
                   if (entry.level != null) _cap(entry.level!),
                   plural(entry.lessons, 'lesson'),
                   if (entry.drills > 0) plural(entry.drills, 'drill'),
+                  if (entry.videos > 0) plural(entry.videos, 'video'),
+                  if (entry.routines > 0) plural(entry.routines, 'routine'),
                 ].join(' · '),
                 style: const TextStyle(
                     color: C.inkSoft, fontWeight: FontWeight.w600),

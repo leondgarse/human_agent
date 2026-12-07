@@ -35,7 +35,12 @@ class LearnTab extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               child: Column(children: [
                 _DailyGoalCard(data: data, today: today),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
+                if (skill.routines.isNotEmpty) ...[
+                  _PlanBanner(skill: skill, data: data, today: today),
+                  const SizedBox(height: 12),
+                ],
+                const SizedBox(height: 8),
                 for (var u = 0; u < skill.units.length; u++) ...[
                   _UnitBanner(skill: skill, index: u),
                   const SizedBox(height: 24),
@@ -48,6 +53,62 @@ class LearnTab extends ConsumerWidget {
           ),
         ]),
       ),
+    );
+  }
+}
+
+/// "Training plan: 2 to do" with a link to the Today tab.
+class _PlanBanner extends ConsumerWidget {
+  final Skill skill;
+  final AppData data;
+  final String today;
+
+  const _PlanBanner(
+      {required this.skill, required this.data, required this.today});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final color = skillColor(skill.color);
+    final statuses = routineStatuses(data, [skill], today);
+    final due = statuses.where((r) => r.due).toList();
+    final open = statuses.where((r) => r.unlocked).length;
+    final String title;
+    final String sub;
+    if (open == 0) {
+      title = 'Training plan';
+      sub = 'Routines unlock as you finish lessons';
+    } else if (due.isEmpty) {
+      title = 'Training plan: all done';
+      sub = 'Every routine is done for now. Nice!';
+    } else {
+      title = 'Training plan: ${due.length} to do';
+      sub = due.map((r) => r.routine.title).join(' · ');
+    }
+    return Panel(
+      onTap: () => ref.read(tabProvider.notifier).go(AppTab.today),
+      padding: const EdgeInsets.all(14),
+      child: Row(children: [
+        Icon(
+            due.isEmpty && open > 0
+                ? Icons.check_circle_rounded
+                : Icons.event_repeat_rounded,
+            color: due.isEmpty && open > 0 ? C.good : color,
+            size: 28),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title,
+                style:
+                    const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+            const SizedBox(height: 2),
+            Text(sub,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: C.inkSoft)),
+          ]),
+        ),
+        const Icon(Icons.chevron_right_rounded, color: C.inkFaint),
+      ]),
     );
   }
 }
@@ -407,6 +468,7 @@ class _LessonSheet extends StatelessWidget {
     for (final s in lesson.steps) {
       counts[s.kind] = (counts[s.kind] ?? 0) + 1;
     }
+    final videos = lesson.steps.fold(0, (n, s) => n + s.videos.length);
     final unit = skill.units[lesson.unitIndex];
     return SafeArea(
       child: Padding(
@@ -429,6 +491,7 @@ class _LessonSheet extends StatelessWidget {
               for (final k in StepKind.values)
                 if ((counts[k] ?? 0) > 0)
                   _KindChip(kind: k, count: counts[k]!, color: color),
+              if (videos > 0) _KindChip(kind: null, count: videos, color: color),
             ]),
             const SizedBox(height: 22),
             if (state == _NodeState.locked)
@@ -458,7 +521,8 @@ class _LessonSheet extends StatelessWidget {
 }
 
 class _KindChip extends StatelessWidget {
-  final StepKind kind;
+  /// Null means videos.
+  final StepKind? kind;
   final int count;
   final Color color;
 
@@ -468,6 +532,7 @@ class _KindChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (icon, label) = switch (kind) {
+      null => (Icons.smart_display_rounded, count == 1 ? 'video' : 'videos'),
       StepKind.learn => (Icons.lightbulb_rounded, count == 1 ? 'card' : 'cards'),
       StepKind.quiz => (Icons.quiz_rounded, count == 1 ? 'quiz' : 'quizzes'),
       StepKind.drill =>
@@ -510,8 +575,8 @@ class _SkillDone extends ConsumerWidget {
             style: TextStyle(color: C.inkSoft)),
         const SizedBox(height: 16),
         ChunkyButton(
-          label: 'Go to practice',
-          onPressed: () => ref.read(tabProvider.notifier).go(AppTab.practice),
+          label: 'Go to today',
+          onPressed: () => ref.read(tabProvider.notifier).go(AppTab.today),
         ),
       ]),
     );

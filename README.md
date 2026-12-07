@@ -8,20 +8,25 @@ write one and share it with everyone else through this repository.
 
 <p>
   <img src="docs/screenshots/learn.png" width="200" alt="Learning path">
-  <img src="docs/screenshots/lesson_quiz.png" width="200" alt="Quiz with feedback">
-  <img src="docs/screenshots/lesson_drill.png" width="200" alt="Drill with rep counter">
-  <img src="docs/screenshots/practice.png" width="200" alt="Practice tab">
+  <img src="docs/screenshots/lesson_learn.png" width="200" alt="Lesson step with video clips">
+  <img src="docs/screenshots/today.png" width="200" alt="Today: routines and review">
+  <img src="docs/screenshots/log.png" width="200" alt="Training log with trends">
 </p>
 
 ## How it works
 
 - **Learn**: each skill is a path of units and lessons that unlock in order. A lesson
   is a few steps: **Learn** cards, **Quiz** questions (missed ones come back at the end of
-  the lesson) and **Drills** you physically do, with a rep counter or timer. Not at the
-  pool right now? Tap *Later* and the drill waits in Practice.
-- **Practice**: every quiz and drill from a finished lesson joins your practice deck.
-  Rate each one *Hard / OK / Easy* and it comes back after 1 to 32 days (spaced
-  repetition), so you practise what you are about to forget.
+  the lesson) and **Drills** you physically do, with a rep counter or timer. Steps can
+  link **video clips** that open at the right second. Not at the pool right now? Tap
+  *Later* and the drill waits in Today.
+- **Today**: the skill's **routines** (daily and weekly tasks, such as a 5-minute dryland
+  routine or two pool sessions a week) and your **review**: every quiz and drill from a
+  finished lesson joins a practice deck, you rate each one *Hard / OK / Easy*, and it
+  comes back after 1 to 32 days (spaced repetition).
+- **Log**: record sessions with the numbers the skill tracks (distance, strokes per
+  length, 100 m time…), either while doing a routine or on their own, and watch the
+  trends and personal bests.
 - **Progress**: XP, a daily goal, a day streak and an activity heatmap.
 - **Share**: browse community skills in **Explore**, import any skill from a link,
   write your own in the in-app editor, and publish it with one tap. The app opens
@@ -79,6 +84,8 @@ flutter run -d macos          # or: -d chrome, -d ios, -d android
 flutter test                  # unit + widget tests
 dart run tool/build_index.dart          # rebuild skills/index.json
 SCREENSHOTS=1 flutter test test/screenshots   # regenerate docs/screenshots
+# (video thumbnails are read from build/thumbs/<youtube-id>.jpg if present:
+#  curl -o build/thumbs/ID.jpg https://img.youtube.com/vi/ID/mqdefault.jpg)
 ```
 
 macOS and iOS builds need Xcode and CocoaPods; see `flutter doctor`.
@@ -92,10 +99,11 @@ lib/
 │   ├── skill_index.dart      builds skills/index.json (pure Dart, used by tool/)
 │   └── catalog.dart          bundled + GitHub registry skills, import from URL, share link
 ├── state/
-│   ├── progress.dart         AppData, XP, streaks, spaced repetition, practice planning (pure)
+│   ├── progress.dart         AppData, XP, streaks, spaced repetition, routines, training log (pure)
 │   └── app_state.dart        Riverpod notifier + SharedPreferences persistence
-└── ui/                       shell (tabs), learn/practice/explore/profile tabs,
-                              lesson & practice sessions, step views, editor
+└── ui/                       shell (tabs), learn/today/log/explore/profile tabs,
+                              lesson, practice & routine sessions, step views, video
+                              cards, log form, editor
 skills/                       the skill registry (bundled into the app as assets)
 tool/build_index.dart         validates skills and regenerates index.json
 ```

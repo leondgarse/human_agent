@@ -44,19 +44,21 @@ void main() {
 
   test('completing a lesson awards XP and schedules practice', () async {
     final s = await n().installSkill(swim);
-    final lesson = s.lessons.first; // learn, quiz(1), drill(2)
+    final lesson = s.lessons.first; // learn, learn, quiz(2), drill(3), drill(4)
     final xp = await n().completeLesson(s, lesson,
-        results: {1: Rating.ok}, perfect: true); // drill deferred
+        results: {2: Rating.ok, 4: Rating.ok}, perfect: true); // drill 3 deferred
     expect(xp, xpPerLesson + xpPerfectBonus);
     expect(data().xpOn('2026-01-10'), xp);
     expect(data().streak('2026-01-10'), 1);
     expect(data().isLessonDone(s.id, lesson.id), isTrue);
 
-    final quiz = data().reviews['${s.id}/${lesson.id}/1']!;
+    final quiz = data().reviews['${s.id}/${lesson.id}/2']!;
     expect((quiz.box, quiz.due), (1, '2026-01-12'));
-    final drill = data().reviews['${s.id}/${lesson.id}/2']!;
+    final drill = data().reviews['${s.id}/${lesson.id}/3']!;
     expect(drill.due, '2026-01-10', reason: 'deferred drill is due today');
-    expect(c.read(dueCountProvider), 1);
+    expect(dueItems(data(), [s], '2026-01-10').length, 1);
+    // Plus the two routines with no prerequisite (dryland, technique session).
+    expect(c.read(dueCountProvider), 1 + 2);
 
     // Replaying gives half XP.
     expect(await n().completeLesson(s, lesson, results: {}, perfect: true),
@@ -67,7 +69,7 @@ void main() {
     final s = await n().installSkill(swim);
     final lesson = s.lessons.first;
     await n().completeLesson(s, lesson, results: {}, perfect: false);
-    final key = '${s.id}/${lesson.id}/2';
+    final key = '${s.id}/${lesson.id}/3';
 
     now = DateTime(2026, 1, 11, 8);
     final xp = await n().recordPractice({key: Rating.easy});

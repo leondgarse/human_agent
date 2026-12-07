@@ -23,7 +23,7 @@
       "id": "freestyle_swimming",
       "file": "freestyle_swimming.md",
       "name": "Freestyle Swimming",
-      "description": "Go from floating to swimming 100 m of relaxed front crawl.",
+      "description": "From breathing out underwater to 400 m of relaxed front crawl, with video for every step and a training log.",
       "icon": "🏊",
       "color": "#0EA5E9",
       "level": "beginner",
@@ -33,9 +33,11 @@
         "water",
         "fitness"
       ],
-      "version": 1,
-      "lessons": 8,
-      "drills": 12
+      "version": 2,
+      "lessons": 15,
+      "drills": 21,
+      "videos": 52,
+      "routines": 4
     },
     {
       "id": "guitar_basics",

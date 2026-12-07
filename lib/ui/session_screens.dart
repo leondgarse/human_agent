@@ -28,6 +28,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   final _finished = <int>{};
   final _mistakes = <int>{};
   final _results = <int, Rating>{};
+  final _logged = <String, double>{};
   int _quizzes = 0, _firstTry = 0;
   bool _saving = false;
 
@@ -49,6 +50,9 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       }
     } else {
       if (o.rating != null) _results[idx] = o.rating!;
+      if (o.logged != null && step is DrillStep && step.logMetric != null) {
+        _logged[step.logMetric!] = o.logged!;
+      }
       _finished.add(idx);
     }
 
@@ -63,6 +67,12 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     final today = ref.read(todayProvider);
     final xp = await notifier.completeLesson(widget.skill, widget.lesson,
         results: _results, perfect: _mistakes.isEmpty);
+    if (_logged.isNotEmpty) {
+      await notifier.addLog(
+          skillId: widget.skill.id,
+          lessonId: widget.lesson.id,
+          values: _logged);
+    }
     final after = ref.read(appProvider).requireValue;
     if (!mounted) return;
     Navigator.of(context).pushReplacement(MaterialPageRoute(
@@ -79,6 +89,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
             ('Accuracy', '${(_firstTry * 100 / _quizzes).round()}%'),
           if (widget.lesson.practiceSteps.isNotEmpty)
             ('To practice', '${widget.lesson.practiceSteps.length}'),
+          if (_logged.isNotEmpty) ('Logged', '${_logged.length}'),
         ],
       ),
     ));
@@ -141,6 +152,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                         key: ValueKey(_pos),
                         step: widget.lesson.steps[_queue[_pos]],
                         accent: _accent,
+                        metrics: widget.skill.metrics,
                         onDone: _onDone,
                       ),
                     ),
@@ -206,6 +218,7 @@ class PracticeScreen extends ConsumerStatefulWidget {
 class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   int _pos = 0;
   final _results = <String, Rating>{};
+  final _logged = <PracticeItem, double>{};
   int _correct = 0, _quizzes = 0;
   bool _saving = false;
 
@@ -220,6 +233,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     } else if (o.rating != null) {
       _results[item.key] = o.rating!;
     }
+    if (o.logged != null) _logged[item] = o.logged!;
     if (_pos + 1 < widget.items.length) {
       setState(() => _pos++);
       return;
@@ -231,7 +245,15 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     setState(() => _saving = true);
     final before = ref.read(appProvider).requireValue;
     final today = ref.read(todayProvider);
-    final xp = await ref.read(appProvider.notifier).recordPractice(_results);
+    final notifier = ref.read(appProvider.notifier);
+    final xp = await notifier.recordPractice(_results);
+    for (final e in _logged.entries) {
+      final step = e.key.step as DrillStep;
+      await notifier.addLog(
+          skillId: e.key.skill.id,
+          lessonId: e.key.lesson.id,
+          values: {step.logMetric!: e.value});
+    }
     final after = ref.read(appProvider).requireValue;
     if (!mounted) return;
     if (_results.isEmpty) {
@@ -278,7 +300,8 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                       key: ValueKey(_pos),
                       step: item.step,
                       accent: skillColor(item.skill.color),
-                      practice: true,
+                      mode: StepMode.practice,
+                      metrics: item.skill.metrics,
                       contextLabel:
                           '${item.skill.icon}  ${item.skill.name} · ${item.lesson.title}',
                       onDone: _onDone,
@@ -302,8 +325,12 @@ class CompleteScreen extends StatelessWidget {
   final bool goalJustReached;
   final List<(String, String)> stats;
 
+  /// Extra line under the title, e.g. a new personal best.
+  final String? message;
+
   const CompleteScreen({
     super.key,
+    this.message,
     required this.title,
     required this.accent,
     required this.icon,
@@ -351,6 +378,13 @@ class CompleteScreen extends StatelessWidget {
                     .textTheme
                     .headlineMedium
                     ?.copyWith(color: accent)),
+            if (message != null) ...[
+              const SizedBox(height: 8),
+              Text(message!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w800, color: C.ink, fontSize: 17)),
+            ],
             if (goalJustReached) ...[
               const SizedBox(height: 8),
               const Text('🎯  Daily goal reached!',

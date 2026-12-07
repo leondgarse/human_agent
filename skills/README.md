@@ -66,9 +66,80 @@ Drill options go in braces at the end of the heading:
 | `sets` | `{sets: 3}` | Number of sets. |
 | `time` | `{time: 30s}`, `{time: 2m}`, `{time: 1m30s}` | Timer per set. |
 
+### Videos
+
+Put a video clip on any step (or under a lesson heading) with a line of its own that
+starts with `▶` (or `Video:`):
+
+```markdown
+▶ [Streamline push-off and glide](https://www.youtube.com/watch?v=qxtS-wSi6YQ&t=200s) {to: 4:15}
+```
+
+The app shows a thumbnail card. Tapping it opens the video at the URL's `t=` time
+(the YouTube app on phones). `{to: 4:15}` marks where the relevant part ends; it is shown,
+not enforced. `{from: 1:20}` can replace `t=`. Point to the exact part that shows the
+step rather than a whole 30-minute video. On GitHub the line renders as a normal link.
+
 A lesson written as plain text, with no `####` steps, becomes a single Learn card.
 A lesson id comes from its title; to keep progress when renaming a lesson, pin it:
 `### New title {id: old-title}`.
+
+### Metrics: the training log
+
+Declare what learners can record in the frontmatter:
+
+```yaml
+metrics:
+  - {id: distance, label: Distance, unit: m, better: higher}
+  - {id: t100, label: 100 m time, type: duration, better: lower}
+  - {id: effort, label: Effort (1–10)}
+```
+
+| Key | Meaning |
+| --- | --- |
+| `id` | Required. Lowercase letters, digits, - or _. |
+| `label` | Shown in the app; defaults to the id. |
+| `unit` | Shown after numbers (`m`, `kg`, `bpm`…). |
+| `type` | `number` (default) or `duration` (entered as `1:45`, stored in seconds). |
+| `better` | `higher` or `lower`: enables personal bests and green "improved" changes. |
+
+A drill can ask for one value after it is done with `{log: <metric id>}`:
+`#### Drill: Stroke count {reps: 4, log: strokes}`. Learners can also log sessions
+on their own from the **Log** tab.
+
+### Routines: daily and weekly tasks
+
+Not everything fits a lesson path. Training plans, warm-ups and habits go in a final
+`## Routines` section (also `## Routine`, `## Training plan`, `## 日常`). Each `###` in
+it is a routine:
+
+```markdown
+## Routines
+
+### Dryland mobility {every: day}
+Five minutes at home.
+
+#### Drill: Shoulder circles {time: 1m}
+…
+
+### Pool session {every: week, times: 2, after: side-breathing, log: distance time}
+About 40 minutes.
+
+#### Drill: Warm up {time: 5m}
+…
+```
+
+| Option | Example | Meaning |
+| --- | --- | --- |
+| `every` | `day` or `week` (default) | The period it repeats in. Weeks start on Monday. |
+| `times` | `times: 3` | How many times per period (default 1). |
+| `after` | `after: side-breathing` | A lesson id; the routine unlocks when that lesson is done. |
+| `log` | `log: distance time` | Metrics to ask for when the routine is logged (space-separated). |
+
+Routines appear in the **Today** tab with this period's progress. Learners can run the
+steps one by one (drills get a timer or counter but no Hard/OK/Easy rating), or just
+log it as done. Text under a routine heading before its first step is its summary; a
+routine without steps is a simple checklist item.
 
 ### Practice
 

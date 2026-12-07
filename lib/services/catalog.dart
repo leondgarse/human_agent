@@ -34,6 +34,8 @@ class CatalogEntry {
   final int version;
   final int lessons;
   final int drills;
+  final int videos;
+  final int routines;
 
   /// Markdown when already available locally (bundled).
   final String? markdown;
@@ -53,6 +55,8 @@ class CatalogEntry {
     required this.version,
     required this.lessons,
     required this.drills,
+    this.videos = 0,
+    this.routines = 0,
     this.markdown,
     this.url,
   });
@@ -70,6 +74,8 @@ class CatalogEntry {
         version: s.version,
         lessons: s.lessons.length,
         drills: s.drillCount,
+        videos: s.videoCount,
+        routines: s.routines.length,
         markdown: markdown,
         url: url,
       );
@@ -90,6 +96,8 @@ class CatalogEntry {
         version: j['version'] as int? ?? 1,
         lessons: j['lessons'] as int? ?? 0,
         drills: j['drills'] as int? ?? 0,
+        videos: j['videos'] as int? ?? 0,
+        routines: j['routines'] as int? ?? 0,
         url: '$registryRawBase/${j['file']}',
       );
 

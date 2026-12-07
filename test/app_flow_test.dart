@@ -45,8 +45,14 @@ void main() {
     await tester.tap(find.text('START  +10 XP'));
     await tester.pumpAndSettle();
 
-    // Step 1: learn card.
+    // Steps 1–2: learn cards, each with a video.
     expect(find.text('LEARN'), findsOneWidget);
+    expect(find.text('Breathe in with the mouth, out with the nose'),
+        findsOneWidget);
+    expect(find.textContaining('1:07 – 2:20'), findsOneWidget);
+    await tester.tap(find.text('CONTINUE'));
+    await tester.pumpAndSettle();
+    expect(find.text('Calm breathing'), findsOneWidget);
     await tester.tap(find.text('CONTINUE'));
     await tester.pumpAndSettle();
 
@@ -60,15 +66,23 @@ void main() {
     await tester.tap(find.text('GOT IT'));
     await tester.pumpAndSettle();
 
-    // Step 3: drill with rep counter; tap the dial a few times, then rate.
+    // Steps 4–5: drills with rep counters; tap the dial, then rate.
     expect(find.text('DRILL'), findsOneWidget);
     expect(find.text('0 / 10'), findsOneWidget);
+    expect(find.text('Exhale like humming'), findsOneWidget);
+    await tester.ensureVisible(find.text('0 / 10'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('0 / 10'));
     await tester.pump();
     expect(find.text('1 / 10'), findsOneWidget);
     await tester.tap(find.text('I DID IT'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bobbing'), findsOneWidget);
+    await tester.tap(find.text('I DID IT'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('EASY'));
     await tester.pumpAndSettle();
 
     // The missed quiz comes back; answer it right this time.
@@ -93,9 +107,14 @@ void main() {
     expect(data.isLessonDone('freestyle_swimming', 'breathe-out-underwater'), isTrue);
     expect(find.text('Float and glide'), findsOneWidget);
 
-    // Practice tab has the two items; nothing due today, so "extra practice".
-    await tester.tap(find.text('Practice'));
+    // Today lists the routines and the review deck; nothing due for review
+    // yet, so "extra practice".
+    await tester.tap(find.text('Today'));
     await tester.pumpAndSettle();
+    expect(find.text('Dryland: rotation and mobility'), findsOneWidget);
+    expect(find.text('Pool session: technique'), findsOneWidget);
+    expect(find.text('Pool session: endurance'), findsOneWidget); // coming up
+    await tester.scrollUntilVisible(find.text('All caught up!'), 200);
     expect(find.text('All caught up!'), findsOneWidget);
     await tester.tap(find.text('EXTRA PRACTICE'));
     await tester.pumpAndSettle();

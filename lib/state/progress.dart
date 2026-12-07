@@ -11,6 +11,8 @@ const reviewIntervals = [1, 2, 4, 8, 16, 32];
 const xpPerLesson = 10;
 const xpPerfectBonus = 5;
 const xpPerPracticeItem = 2;
+const xpPerRoutine = 10;
+const xpPerLog = 5;
 
 String dayKey(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -20,6 +22,59 @@ DateTime parseDay(String key) => DateTime.parse(key);
 String addDays(String key, int days) {
   final d = parseDay(key);
   return dayKey(DateTime(d.year, d.month, d.day + days));
+}
+
+/// Monday of the week containing [day].
+String weekStart(String day) => addDays(day, 1 - parseDay(day).weekday);
+
+/// One entry in the training log: a routine done, a drill measured, or a
+/// free-form session.
+class LogEntry {
+  /// Unique id (creation time in microseconds).
+  final String id;
+  final String skillId;
+
+  /// yyyy-mm-dd
+  final String day;
+  final String? routineId;
+  final String? lessonId;
+
+  /// metric id → value (seconds for durations).
+  final Map<String, double> values;
+  final String? note;
+
+  const LogEntry({
+    required this.id,
+    required this.skillId,
+    required this.day,
+    this.routineId,
+    this.lessonId,
+    this.values = const {},
+    this.note,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'skill': skillId,
+        'day': day,
+        if (routineId != null) 'routine': routineId,
+        if (lessonId != null) 'lesson': lessonId,
+        if (values.isNotEmpty) 'values': values,
+        if (note != null && note!.isNotEmpty) 'note': note,
+      };
+
+  factory LogEntry.fromJson(Map<String, dynamic> j) => LogEntry(
+        id: j['id'] as String,
+        skillId: j['skill'] as String,
+        day: j['day'] as String,
+        routineId: j['routine'] as String?,
+        lessonId: j['lesson'] as String?,
+        values: {
+          for (final e in (j['values'] as Map? ?? {}).entries)
+            e.key as String: (e.value as num).toDouble(),
+        },
+        note: j['note'] as String?,
+      );
 }
 
 class ReviewState {
@@ -73,6 +128,9 @@ class AppData {
   final Map<String, int> xpByDay;
   final int dailyGoal;
 
+  /// Training log, oldest first.
+  final List<LogEntry> logs;
+
   const AppData({
     this.installed = const {},
     this.currentSkillId,
@@ -80,6 +138,7 @@ class AppData {
     this.reviews = const {},
     this.xpByDay = const {},
     this.dailyGoal = 20,
+    this.logs = const [],
   });
 
   AppData copyWith({
@@ -90,6 +149,7 @@ class AppData {
     Map<String, ReviewState>? reviews,
     Map<String, int>? xpByDay,
     int? dailyGoal,
+    List<LogEntry>? logs,
   }) =>
       AppData(
         installed: installed ?? this.installed,
@@ -99,6 +159,7 @@ class AppData {
         reviews: reviews ?? this.reviews,
         xpByDay: xpByDay ?? this.xpByDay,
         dailyGoal: dailyGoal ?? this.dailyGoal,
+        logs: logs ?? this.logs,
       );
 
   // ── Queries ────────────────────────────────────────────────────────────────
@@ -151,6 +212,61 @@ class AppData {
     return best;
   }
 
+  // ── Routines and log ───────────────────────────────────────────────────────
+
+  List<LogEntry> logsFor(String skillId) =>
+      logs.where((e) => e.skillId == skillId).toList();
+
+  /// Times [routine] was done in the current day/week containing [today].
+  int routineCount(String skillId, Routine routine, String today) {
+    final from = routine.period == RoutinePeriod.day ? today : weekStart(today);
+    return logs
+        .where((e) =>
+            e.skillId == skillId &&
+            e.routineId == routine.id &&
+            e.day.compareTo(from) >= 0 &&
+            e.day.compareTo(today) <= 0)
+        .length;
+  }
+
+  bool isRoutineUnlocked(Skill skill, Routine routine) =>
+      routine.afterLessonId == null ||
+      isLessonDone(skill.id, routine.afterLessonId!);
+
+  /// Days of the current week (Mon–Sun) on which [routine] was done.
+  Set<String> routineDaysThisWeek(String skillId, Routine routine, String today) {
+    final from = weekStart(today);
+    return {
+      for (final e in logs)
+        if (e.skillId == skillId &&
+            e.routineId == routine.id &&
+            e.day.compareTo(from) >= 0)
+          e.day,
+    };
+  }
+
+  /// Best value of [metric] so far, or null.
+  double? best(String skillId, Metric metric) {
+    double? b;
+    for (final e in logs) {
+      if (e.skillId != skillId) continue;
+      final v = e.values[metric.id];
+      if (v == null) continue;
+      if (b == null || metric.isBetter(v, b)) b = v;
+    }
+    return metric.better == null ? null : b;
+  }
+
+  /// Most recent value of [metric], or null.
+  double? latest(String skillId, String metricId) {
+    for (final e in logs.reversed) {
+      if (e.skillId == skillId && e.values.containsKey(metricId)) {
+        return e.values[metricId];
+      }
+    }
+    return null;
+  }
+
   // ── JSON ───────────────────────────────────────────────────────────────────
 
   String toJsonString() => jsonEncode({
@@ -161,6 +277,7 @@ class AppData {
         'reviews': reviews.map((k, v) => MapEntry(k, v.toJson())),
         'xp': xpByDay,
         'goal': dailyGoal,
+        'logs': [for (final e in logs) e.toJson()],
       });
 
   factory AppData.fromJsonString(String s) {
@@ -179,6 +296,10 @@ class AppData {
       },
       xpByDay: Map<String, int>.from(j['xp'] as Map? ?? {}),
       dailyGoal: j['goal'] as int? ?? 20,
+      logs: [
+        for (final e in (j['logs'] as List? ?? const []))
+          LogEntry.fromJson(Map<String, dynamic>.from(e as Map)),
+      ],
     );
   }
 }
@@ -235,4 +356,40 @@ List<PracticeItem> planSession(
       return c != 0 ? c : (a.review?.due ?? '').compareTo(b.review?.due ?? '');
     });
   return [...due, ...rest.take(size - due.length)];
+}
+
+/// A routine with its status for today.
+class RoutineStatus {
+  final Skill skill;
+  final Routine routine;
+
+  /// Done so far in this period (day or week).
+  final int done;
+  final bool unlocked;
+
+  const RoutineStatus(this.skill, this.routine, this.done, this.unlocked);
+
+  bool get complete => done >= routine.times;
+
+  /// Still to do in this period.
+  bool get due => unlocked && !complete;
+}
+
+/// Every routine of [skills] with its progress, due ones first, daily before
+/// weekly.
+List<RoutineStatus> routineStatuses(
+    AppData data, Iterable<Skill> skills, String today) {
+  final out = [
+    for (final s in skills)
+      for (final r in s.routines)
+        RoutineStatus(s, r, data.routineCount(s.id, r, today),
+            data.isRoutineUnlocked(s, r)),
+  ];
+  int rank(RoutineStatus x) => x.due ? 0 : (x.unlocked ? 1 : 2);
+  out.sort((a, b) {
+    final c = rank(a).compareTo(rank(b));
+    if (c != 0) return c;
+    return a.routine.period.index.compareTo(b.routine.period.index);
+  });
+  return out;
 }

@@ -4,10 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../state/app_state.dart';
 import 'explore_tab.dart';
 import 'learn_tab.dart';
-import 'practice_tab.dart';
+import 'log_tab.dart';
 import 'profile_tab.dart';
+import 'today_tab.dart';
 
-enum AppTab { learn, practice, explore, profile }
+enum AppTab { learn, today, log, explore, profile }
 
 class TabNotifier extends Notifier<AppTab> {
   @override
@@ -34,7 +35,13 @@ class AppShell extends ConsumerWidget {
     return Scaffold(
       body: IndexedStack(
         index: tab.index,
-        children: const [LearnTab(), PracticeTab(), ExploreTab(), ProfileTab()],
+        children: const [
+          LearnTab(),
+          TodayTab(),
+          LogTab(),
+          ExploreTab(),
+          ProfileTab(),
+        ],
       ),
       bottomNavigationBar: DecoratedBox(
         decoration: const BoxDecoration(
@@ -54,14 +61,19 @@ class AppShell extends ConsumerWidget {
               icon: Badge(
                 isLabelVisible: due > 0,
                 label: Text('$due'),
-                child: const Icon(Icons.fitness_center_outlined),
+                child: const Icon(Icons.today_outlined),
               ),
               selectedIcon: Badge(
                 isLabelVisible: due > 0,
                 label: Text('$due'),
-                child: const Icon(Icons.fitness_center_rounded),
+                child: const Icon(Icons.today_rounded),
               ),
-              label: 'Practice',
+              label: 'Today',
+            ),
+            const NavigationDestination(
+              icon: Icon(Icons.insights_outlined),
+              selectedIcon: Icon(Icons.insights_rounded),
+              label: 'Log',
             ),
             const NavigationDestination(
               icon: Icon(Icons.explore_outlined),

@@ -153,6 +153,8 @@ class _SkillEditorScreenState extends ConsumerState<SkillEditorScreen> {
                 ok
                     ? '${_skill!.icon}  ${_skill!.name}: ${plural(_skill!.units.length, 'unit')} · '
                         '${plural(_skill!.lessons.length, 'lesson')} · ${plural(_skill!.drillCount, 'drill')}'
+                        '${_skill!.videoCount > 0 ? ' · ${plural(_skill!.videoCount, 'video')}' : ''}'
+                        '${_skill!.routines.isNotEmpty ? ' · ${plural(_skill!.routines.length, 'routine')}' : ''}'
                     : _error!,
                 style: TextStyle(
                     color: ok ? shade(C.good, 0.1) : C.bad,

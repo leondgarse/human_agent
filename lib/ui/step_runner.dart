@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../models/skill.dart';
 import '../state/progress.dart';
+import 'media.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -19,7 +20,27 @@ class StepOutcome {
   /// Drill postponed ("Later" / "Skip").
   final bool deferred;
 
-  const StepOutcome({this.correct, this.rating, this.deferred = false});
+  /// Value the learner recorded for the drill's `log` metric.
+  final double? logged;
+
+  const StepOutcome({
+    this.correct,
+    this.rating,
+    this.deferred = false,
+    this.logged,
+  });
+}
+
+/// Where a step is being run.
+enum StepMode {
+  /// First time through a lesson: drills can be done "Later".
+  lesson,
+
+  /// Spaced review: drills can be skipped.
+  practice,
+
+  /// Part of a routine: drills are just done or skipped, no rating.
+  routine,
 }
 
 /// Shows one step (learn / quiz / drill) with its own bottom action bar and
@@ -27,8 +48,11 @@ class StepOutcome {
 class StepRunner extends StatelessWidget {
   final SkillStep step;
   final Color accent;
-  final bool practice;
+  final StepMode mode;
   final ValueChanged<StepOutcome> onDone;
+
+  /// The skill's metrics, to resolve a drill's `log` option.
+  final List<Metric> metrics;
 
   /// Optional line above the step header, e.g. the lesson name in practice.
   final String? contextLabel;
@@ -38,22 +62,41 @@ class StepRunner extends StatelessWidget {
     required this.step,
     required this.accent,
     required this.onDone,
-    this.practice = false,
+    this.mode = StepMode.lesson,
+    this.metrics = const [],
     this.contextLabel,
   });
 
   @override
   Widget build(BuildContext context) {
+    Metric? metric;
+    final st = step;
+    if (st is DrillStep && st.logMetric != null) {
+      for (final m in metrics) {
+        if (m.id == st.logMetric) metric = m;
+      }
+    }
     return switch (step) {
-      final LearnStep s => _LearnView(step: s, accent: accent, onDone: onDone),
+      final LearnStep s => _LearnView(
+        step: s,
+        accent: accent,
+        onDone: onDone,
+        contextLabel: contextLabel,
+      ),
       final QuizStep s => _QuizView(
-          step: s, accent: accent, onDone: onDone, contextLabel: contextLabel),
+        step: s,
+        accent: accent,
+        onDone: onDone,
+        contextLabel: contextLabel,
+      ),
       final DrillStep s => _DrillView(
-          step: s,
-          accent: accent,
-          onDone: onDone,
-          practice: practice,
-          contextLabel: contextLabel),
+        step: s,
+        accent: accent,
+        onDone: onDone,
+        mode: mode,
+        metric: metric,
+        contextLabel: contextLabel,
+      ),
     };
   }
 }
@@ -65,38 +108,52 @@ class _StepHeader extends StatelessWidget {
   final Color accent;
   final String? contextLabel;
 
-  const _StepHeader(
-      {required this.icon,
-      required this.kind,
-      required this.title,
-      required this.accent,
-      this.contextLabel});
+  const _StepHeader({
+    required this.icon,
+    required this.kind,
+    required this.title,
+    required this.accent,
+    this.contextLabel,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (contextLabel != null) ...[
-        Text(contextLabel!,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (contextLabel != null) ...[
+          Text(
+            contextLabel!,
             style: const TextStyle(
-                color: C.inkSoft, fontWeight: FontWeight.w600, fontSize: 14)),
-        const SizedBox(height: 6),
-      ],
-      Row(children: [
-        Icon(icon, color: accent, size: 20),
-        const SizedBox(width: 6),
-        Text(kind.toUpperCase(),
-            style: TextStyle(
+              color: C.inkSoft,
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+            ),
+          ),
+          const SizedBox(height: 6),
+        ],
+        Row(
+          children: [
+            Icon(icon, color: accent, size: 20),
+            const SizedBox(width: 6),
+            Text(
+              kind.toUpperCase(),
+              style: TextStyle(
                 color: accent,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 1.2,
-                fontSize: 13)),
-      ]),
-      if (title != null) ...[
-        const SizedBox(height: 6),
-        Text(title!, style: Theme.of(context).textTheme.headlineSmall),
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+        if (title != null) ...[
+          const SizedBox(height: 6),
+          Text(title!, style: Theme.of(context).textTheme.headlineSmall),
+        ],
+        const SizedBox(height: 16),
       ],
-      const SizedBox(height: 16),
-    ]);
+    );
   }
 }
 
@@ -105,36 +162,43 @@ class _StepScaffold extends StatelessWidget {
   final Widget bottom;
   final Color? bottomColor;
 
-  const _StepScaffold(
-      {required this.body, required this.bottom, this.bottomColor});
+  const _StepScaffold({
+    required this.body,
+    required this.bottom,
+    this.bottomColor,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Column(children: [
-      Expanded(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-          child: body,
-        ),
-      ),
-      AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        decoration: BoxDecoration(
-          color: bottomColor ?? C.bg,
-          border: Border(
-              top: BorderSide(
-                  color: bottomColor == null ? C.line : Colors.transparent,
-                  width: 2)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-            child: bottom,
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            child: body,
           ),
         ),
-      ),
-    ]);
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          decoration: BoxDecoration(
+            color: bottomColor ?? C.bg,
+            border: Border(
+              top: BorderSide(
+                color: bottomColor == null ? C.line : Colors.transparent,
+                width: 2,
+              ),
+            ),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+              child: bottom,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -144,21 +208,34 @@ class _LearnView extends StatelessWidget {
   final LearnStep step;
   final Color accent;
   final ValueChanged<StepOutcome> onDone;
+  final String? contextLabel;
 
-  const _LearnView(
-      {required this.step, required this.accent, required this.onDone});
+  const _LearnView({
+    required this.step,
+    required this.accent,
+    required this.onDone,
+    this.contextLabel,
+  });
 
   @override
   Widget build(BuildContext context) {
     return _StepScaffold(
-      body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _StepHeader(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _StepHeader(
             icon: Icons.lightbulb_rounded,
-            kind: 'Learn',
+            kind: step.videos.isNotEmpty && step.body.isEmpty
+                ? 'Watch'
+                : 'Learn',
             title: step.title,
-            accent: accent),
-        LessonMarkdown(step.body),
-      ]),
+            accent: accent,
+            contextLabel: contextLabel,
+          ),
+          VideoList(videos: step.videos, accent: accent),
+          if (step.body.isNotEmpty) LessonMarkdown(step.body),
+        ],
+      ),
       bottom: ChunkyButton(
         label: 'Continue',
         color: accent,
@@ -176,11 +253,12 @@ class _QuizView extends StatefulWidget {
   final ValueChanged<StepOutcome> onDone;
   final String? contextLabel;
 
-  const _QuizView(
-      {required this.step,
-      required this.accent,
-      required this.onDone,
-      this.contextLabel});
+  const _QuizView({
+    required this.step,
+    required this.accent,
+    required this.onDone,
+    this.contextLabel,
+  });
 
   @override
   State<_QuizView> createState() => _QuizViewState();
@@ -202,26 +280,31 @@ class _QuizViewState extends State<_QuizView> {
     final s = widget.step;
     return _StepScaffold(
       bottomColor: !_checked ? null : (_correct ? C.goodBg : C.badBg),
-      body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _StepHeader(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _StepHeader(
             icon: Icons.quiz_rounded,
             kind: 'Quiz',
             title: s.title,
             accent: widget.accent,
-            contextLabel: widget.contextLabel),
-        LessonMarkdown(s.question, fontSize: 20),
-        const SizedBox(height: 20),
-        for (var i = 0; i < s.options.length; i++) ...[
-          _OptionTile(
-            label: s.options[i],
-            index: i,
-            state: _optionState(i),
-            accent: widget.accent,
-            onTap: _checked ? null : () => setState(() => _selected = i),
+            contextLabel: widget.contextLabel,
           ),
-          const SizedBox(height: 12),
+          VideoList(videos: s.videos, accent: widget.accent),
+          LessonMarkdown(s.question, fontSize: 20),
+          const SizedBox(height: 20),
+          for (var i = 0; i < s.options.length; i++) ...[
+            _OptionTile(
+              label: s.options[i],
+              index: i,
+              state: _optionState(i),
+              accent: widget.accent,
+              onTap: _checked ? null : () => setState(() => _selected = i),
+            ),
+            const SizedBox(height: 12),
+          ],
         ],
-      ]),
+      ),
       bottom: !_checked
           ? ChunkyButton(
               label: 'Check',
@@ -232,43 +315,54 @@ class _QuizViewState extends State<_QuizView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Row(children: [
-                  Icon(
-                    _correct ? Icons.check_circle_rounded : Icons.cancel_rounded,
-                    color: _correct ? C.good : C.bad,
-                    size: 30,
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    _correct ? 'Nicely done!' : 'Not quite',
-                    style: TextStyle(
+                Row(
+                  children: [
+                    Icon(
+                      _correct
+                          ? Icons.check_circle_rounded
+                          : Icons.cancel_rounded,
                       color: _correct ? C.good : C.bad,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 22,
+                      size: 30,
                     ),
-                  ),
-                ]),
+                    const SizedBox(width: 10),
+                    Text(
+                      _correct ? 'Nicely done!' : 'Not quite',
+                      style: TextStyle(
+                        color: _correct ? C.good : C.bad,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 22,
+                      ),
+                    ),
+                  ],
+                ),
                 if (!_correct) ...[
                   const SizedBox(height: 8),
-                  Text('Answer: ${s.options[s.correctIndex]}',
-                      style: const TextStyle(
-                          color: C.bad,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16)),
+                  Text(
+                    'Answer: ${s.options[s.correctIndex]}',
+                    style: const TextStyle(
+                      color: C.bad,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                    ),
+                  ),
                 ],
                 if (s.explanation != null) ...[
                   const SizedBox(height: 6),
-                  Text(s.explanation!,
-                      style: TextStyle(
-                          color: shade(_correct ? C.good : C.bad, 0.1),
-                          fontSize: 15,
-                          height: 1.4)),
+                  Text(
+                    s.explanation!,
+                    style: TextStyle(
+                      color: shade(_correct ? C.good : C.bad, 0.1),
+                      fontSize: 15,
+                      height: 1.4,
+                    ),
+                  ),
                 ],
                 const SizedBox(height: 14),
                 ChunkyButton(
                   label: _correct ? 'Continue' : 'Got it',
                   color: _correct ? C.good : C.bad,
-                  onPressed: () => widget.onDone(StepOutcome(correct: _correct)),
+                  onPressed: () =>
+                      widget.onDone(StepOutcome(correct: _correct)),
                 ),
               ],
             ),
@@ -332,26 +426,38 @@ class _OptionTile extends StatelessWidget {
               bottom: BorderSide(color: border, width: 4),
             ),
           ),
-          child: Row(children: [
-            Container(
-              width: 30,
-              height: 30,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: border, width: 2),
+          child: Row(
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: border, width: 2),
+                ),
+                child: Text(
+                  String.fromCharCode(65 + index),
+                  style: TextStyle(
+                    color: fg,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                  ),
+                ),
               ),
-              child: Text(String.fromCharCode(65 + index),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  label,
                   style: TextStyle(
-                      color: fg, fontWeight: FontWeight.w800, fontSize: 14)),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(label,
-                  style: TextStyle(
-                      color: fg, fontSize: 17, fontWeight: FontWeight.w600)),
-            ),
-          ]),
+                    color: fg,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -364,14 +470,16 @@ class _DrillView extends StatefulWidget {
   final DrillStep step;
   final Color accent;
   final ValueChanged<StepOutcome> onDone;
-  final bool practice;
+  final StepMode mode;
+  final Metric? metric;
   final String? contextLabel;
 
   const _DrillView({
     required this.step,
     required this.accent,
     required this.onDone,
-    required this.practice,
+    required this.mode,
+    this.metric,
     this.contextLabel,
   });
 
@@ -381,84 +489,149 @@ class _DrillView extends StatefulWidget {
 
 class _DrillViewState extends State<_DrillView> {
   bool _rating = false;
+  final _value = TextEditingController();
+
+  @override
+  void dispose() {
+    _value.dispose();
+    super.dispose();
+  }
+
+  double? get _logged => widget.metric == null
+      ? null
+      : parseMetricInput(widget.metric!, _value.text);
+
+  void _finish(Rating? r) =>
+      widget.onDone(StepOutcome(rating: r, logged: _logged));
 
   @override
   Widget build(BuildContext context) {
     final s = widget.step;
     return _StepScaffold(
-      body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _StepHeader(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _StepHeader(
             icon: Icons.fitness_center_rounded,
             kind: 'Drill',
             title: s.title,
             accent: widget.accent,
-            contextLabel: widget.contextLabel),
-        if (s.targetLabel.isNotEmpty) ...[
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: tint(widget.accent, 0.88),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(s.targetLabel,
-                style: TextStyle(
-                    color: shade(widget.accent, 0.12),
-                    fontWeight: FontWeight.w800)),
+            contextLabel: widget.contextLabel,
           ),
-          const SizedBox(height: 16),
+          if (s.targetLabel.isNotEmpty) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: tint(widget.accent, 0.88),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                s.targetLabel,
+                style: TextStyle(
+                  color: shade(widget.accent, 0.12),
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+          VideoList(videos: s.videos, accent: widget.accent),
+          if (s.body.isNotEmpty) LessonMarkdown(s.body),
+          const SizedBox(height: 24),
+          DrillTracker(step: s, accent: widget.accent),
+          if (widget.metric != null) ...[
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Icon(Icons.edit_note_rounded, color: shade(widget.accent, 0.1)),
+                const SizedBox(width: 6),
+                const Text(
+                  'Record it',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                ),
+                const SizedBox(width: 6),
+                const Flexible(
+                  child: Text(
+                    '(optional, goes to your log)',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: C.inkSoft, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            MetricField(
+              metric: widget.metric!,
+              controller: _value,
+              accent: widget.accent,
+            ),
+          ],
         ],
-        if (s.body.isNotEmpty) LessonMarkdown(s.body),
-        const SizedBox(height: 24),
-        DrillTracker(step: s, accent: widget.accent),
-      ]),
+      ),
       bottom: _rating
-          ? Column(mainAxisSize: MainAxisSize.min, children: [
-              const Text('How did it go?',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-              const SizedBox(height: 12),
-              Row(children: [
-                Expanded(
-                    child: ChunkyButton(
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'How did it go?',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ChunkyButton(
                         label: 'Hard',
                         color: C.bad,
-                        onPressed: () => widget
-                            .onDone(const StepOutcome(rating: Rating.hard)))),
-                const SizedBox(width: 10),
-                Expanded(
-                    child: ChunkyButton(
+                        onPressed: () => _finish(Rating.hard),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ChunkyButton(
                         label: 'OK',
                         color: widget.accent,
-                        onPressed: () => widget
-                            .onDone(const StepOutcome(rating: Rating.ok)))),
-                const SizedBox(width: 10),
-                Expanded(
-                    child: ChunkyButton(
+                        onPressed: () => _finish(Rating.ok),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ChunkyButton(
                         label: 'Easy',
                         color: C.good,
-                        onPressed: () => widget
-                            .onDone(const StepOutcome(rating: Rating.easy)))),
-              ]),
-            ])
-          : Row(children: [
-              Expanded(
-                child: ChunkyButton(
-                  label: widget.practice ? 'Skip' : 'Later',
-                  outlined: true,
-                  color: C.inkSoft,
-                  onPressed: () =>
-                      widget.onDone(const StepOutcome(deferred: true)),
+                        onPressed: () => _finish(Rating.easy),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 2,
-                child: ChunkyButton(
-                  label: 'I did it',
-                  color: widget.accent,
-                  onPressed: () => setState(() => _rating = true),
+              ],
+            )
+          : Row(
+              children: [
+                Expanded(
+                  child: ChunkyButton(
+                    label: widget.mode == StepMode.lesson ? 'Later' : 'Skip',
+                    outlined: true,
+                    color: C.inkSoft,
+                    onPressed: () =>
+                        widget.onDone(const StepOutcome(deferred: true)),
+                  ),
                 ),
-              ),
-            ]),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 2,
+                  child: ChunkyButton(
+                    label: widget.mode == StepMode.routine
+                        ? 'Done'
+                        : 'I did it',
+                    color: widget.accent,
+                    onPressed: widget.mode == StepMode.routine
+                        ? () => _finish(null)
+                        : () => setState(() => _rating = true),
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }
@@ -581,38 +754,42 @@ class _DrillTrackerState extends State<DrillTracker> {
 
     return Panel(
       padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-      child: Column(children: [
-        center,
-        if (_sets > 1) ...[
-          const SizedBox(height: 18),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (var i = 0; i < _sets; i++)
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: 28,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: i < _set ? accent : C.line,
-                    borderRadius: BorderRadius.circular(6),
+      child: Column(
+        children: [
+          center,
+          if (_sets > 1) ...[
+            const SizedBox(height: 18),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < _sets; i++)
+                  Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    width: 28,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: i < _set ? accent : C.line,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            _allDone ? 'All $_sets sets done' : 'Set ${_set + 1} of $_sets',
-            style: const TextStyle(
-                color: C.inkSoft, fontWeight: FontWeight.w700),
-          ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _allDone ? 'All $_sets sets done' : 'Set ${_set + 1} of $_sets',
+              style: const TextStyle(
+                color: C.inkSoft,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+          if (!_allDone && (s.time != null || s.reps != null) && _sets > 1)
+            TextButton(
+              onPressed: _completeSet,
+              child: const Text('Finish this set'),
+            ),
         ],
-        if (!_allDone && (s.time != null || s.reps != null) && _sets > 1)
-          TextButton(
-            onPressed: _completeSet,
-            child: const Text('Finish this set'),
-          ),
-      ]),
+      ),
     );
   }
 }
@@ -644,34 +821,46 @@ class _Dial extends StatelessWidget {
         child: SizedBox(
           width: 168,
           height: 168,
-          child: Stack(alignment: Alignment.center, children: [
-            SizedBox.expand(
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(end: progress.clamp(0, 1)),
-                duration: const Duration(milliseconds: 300),
-                builder: (_, v, _) => CircularProgressIndicator(
-                  value: v,
-                  strokeWidth: 12,
-                  strokeCap: StrokeCap.round,
-                  backgroundColor: C.line,
-                  color: accent,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              SizedBox.expand(
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(end: progress.clamp(0, 1)),
+                  duration: const Duration(milliseconds: 300),
+                  builder: (_, v, _) => CircularProgressIndicator(
+                    value: v,
+                    strokeWidth: 12,
+                    strokeCap: StrokeCap.round,
+                    backgroundColor: C.line,
+                    color: accent,
+                  ),
                 ),
               ),
-            ),
-            Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, color: accent, size: 30),
-              Text(label,
-                  style: const TextStyle(
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, color: accent, size: 30),
+                  Text(
+                    label,
+                    style: const TextStyle(
                       fontSize: 30,
                       fontWeight: FontWeight.w800,
-                      fontFeatures: [FontFeature.tabularFigures()])),
-              Text(sub,
-                  style: const TextStyle(
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  Text(
+                    sub,
+                    style: const TextStyle(
                       color: C.inkSoft,
                       fontSize: 13,
-                      fontWeight: FontWeight.w600)),
-            ]),
-          ]),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,6 +16,7 @@ const _prefsKey = 'hap.v2';
 
 class AppNotifier extends AsyncNotifier<AppData> {
   late SharedPreferences _prefs;
+  final _random = Random();
 
   String get _today => dayKey(ref.read(clockProvider)());
 
@@ -121,6 +124,42 @@ class AppNotifier extends AsyncNotifier<AppData> {
     return xp;
   }
 
+  /// Adds a training-log entry. Returns XP earned: [xpPerRoutine] for a
+  /// routine, otherwise [xpPerLog] (none for values recorded inside a lesson,
+  /// which already earns lesson XP).
+  Future<int> addLog({
+    required String skillId,
+    String? routineId,
+    String? lessonId,
+    Map<String, double> values = const {},
+    String? note,
+    String? day,
+  }) async {
+    final today = _today;
+    final entry = LogEntry(
+      id: '${ref.read(clockProvider)().microsecondsSinceEpoch}-${_random.nextInt(1 << 30)}',
+      skillId: skillId,
+      day: day ?? today,
+      routineId: routineId,
+      lessonId: lessonId,
+      values: values,
+      note: note?.trim().isEmpty == true ? null : note?.trim(),
+    );
+    final xp = routineId != null ? xpPerRoutine : (lessonId != null ? 0 : xpPerLog);
+    final logs = [..._data.logs, entry]..sort((a, b) {
+        final c = a.day.compareTo(b.day);
+        return c != 0 ? c : a.id.compareTo(b.id);
+      });
+    await _save(_data.copyWith(
+      logs: logs,
+      xpByDay: xp > 0 ? _addXp(today, xp) : null,
+    ));
+    return xp;
+  }
+
+  Future<void> deleteLog(String id) => _save(
+      _data.copyWith(logs: _data.logs.where((e) => e.id != id).toList()));
+
   Map<String, int> _addXp(String day, int xp) =>
       Map<String, int>.from(_data.xpByDay)..update(day, (v) => v + xp, ifAbsent: () => xp);
 }
@@ -148,10 +187,12 @@ final currentSkillProvider = Provider<Skill?>((ref) {
   return skills.firstWhere((s) => s.id == id, orElse: () => skills.first);
 });
 
-/// Number of practice items due today, for the tab badge.
+/// Practice items plus routines due today, for the tab badge.
 final dueCountProvider = Provider<int>((ref) {
   final data = ref.watch(appProvider).value;
   if (data == null) return 0;
-  return dueItems(data, ref.watch(installedSkillsProvider), ref.watch(todayProvider))
-      .length;
+  final skills = ref.watch(installedSkillsProvider);
+  final today = ref.watch(todayProvider);
+  return dueItems(data, skills, today).length +
+      routineStatuses(data, skills, today).where((r) => r.due).length;
 });
