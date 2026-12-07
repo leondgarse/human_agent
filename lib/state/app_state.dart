@@ -1,0 +1,157 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/skill.dart';
+import '../services/skill_parser.dart';
+import 'progress.dart';
+
+/// Injectable clock so tests can control "today".
+final clockProvider = Provider<DateTime Function()>((_) => DateTime.now);
+
+final todayProvider = Provider<String>((ref) => dayKey(ref.watch(clockProvider)()));
+
+const _prefsKey = 'hap.v2';
+
+class AppNotifier extends AsyncNotifier<AppData> {
+  late SharedPreferences _prefs;
+
+  String get _today => dayKey(ref.read(clockProvider)());
+
+  @override
+  Future<AppData> build() async {
+    _prefs = await SharedPreferences.getInstance();
+    final raw = _prefs.getString(_prefsKey);
+    if (raw == null) return const AppData();
+    try {
+      return AppData.fromJsonString(raw);
+    } catch (_) {
+      return const AppData();
+    }
+  }
+
+  Future<void> _save(AppData next) async {
+    state = AsyncData(next);
+    await _prefs.setString(_prefsKey, next.toJsonString());
+  }
+
+  AppData get _data => state.requireValue;
+
+  /// Installs (or updates) a skill from Markdown. Throws [SkillFormatException]
+  /// if the Markdown is invalid.
+  Future<Skill> installSkill(String markdown, {bool select = true}) async {
+    final skill = const SkillParser().parse(markdown);
+    final installed = Map<String, String>.from(_data.installed)
+      ..[skill.id] = markdown;
+    await _save(_data.copyWith(
+      installed: installed,
+      currentSkillId: select ? skill.id : null,
+    ));
+    return skill;
+  }
+
+  Future<void> removeSkill(String id) async {
+    final installed = Map<String, String>.from(_data.installed)..remove(id);
+    final clear = _data.currentSkillId == id;
+    await _save(_data.copyWith(
+      installed: installed,
+      clearCurrentSkill: clear,
+      currentSkillId: clear && installed.isNotEmpty ? installed.keys.first : null,
+    ));
+  }
+
+  Future<void> selectSkill(String id) =>
+      _save(_data.copyWith(currentSkillId: id));
+
+  Future<void> setDailyGoal(int xp) => _save(_data.copyWith(dailyGoal: xp));
+
+  Future<void> resetProgress() => _save(AppData(
+        installed: _data.installed,
+        currentSkillId: _data.currentSkillId,
+        dailyGoal: _data.dailyGoal,
+      ));
+
+  /// Marks a lesson complete and schedules its quizzes/drills.
+  ///
+  /// [results] maps step index → rating; a step missing from it (e.g. a drill
+  /// the learner deferred with "Later") becomes due today.
+  /// Returns XP earned.
+  Future<int> completeLesson(
+    Skill skill,
+    Lesson lesson, {
+    required Map<int, Rating> results,
+    required bool perfect,
+  }) async {
+    final today = _today;
+    final firstTime = !_data.isLessonDone(skill.id, lesson.id);
+    final completed = {
+      for (final e in _data.completedLessons.entries) e.key: {...e.value},
+    };
+    (completed[skill.id] ??= {}).add(lesson.id);
+
+    final reviews = Map<String, ReviewState>.from(_data.reviews);
+    for (final step in lesson.practiceSteps) {
+      final key = practiceKey(skill.id, lesson.id, step.index);
+      final r = results[step.index];
+      final prev = reviews[key] ?? ReviewState(box: 0, due: today);
+      reviews[key] = r == null ? ReviewState(box: prev.box, due: today, reps: prev.reps) : prev.rate(r, today);
+    }
+
+    // Replaying a finished lesson still counts, at a lower rate.
+    final xp = firstTime
+        ? xpPerLesson + (perfect ? xpPerfectBonus : 0)
+        : xpPerLesson ~/ 2;
+    await _save(_data.copyWith(
+      completedLessons: completed,
+      reviews: reviews,
+      xpByDay: _addXp(today, xp),
+    ));
+    return xp;
+  }
+
+  /// Records a finished practice session. Returns XP earned.
+  Future<int> recordPractice(Map<String, Rating> results) async {
+    if (results.isEmpty) return 0;
+    final today = _today;
+    final reviews = Map<String, ReviewState>.from(_data.reviews);
+    results.forEach((key, r) {
+      reviews[key] = (reviews[key] ?? ReviewState(box: 0, due: today)).rate(r, today);
+    });
+    final xp = results.length * xpPerPracticeItem;
+    await _save(_data.copyWith(reviews: reviews, xpByDay: _addXp(today, xp)));
+    return xp;
+  }
+
+  Map<String, int> _addXp(String day, int xp) =>
+      Map<String, int>.from(_data.xpByDay)..update(day, (v) => v + xp, ifAbsent: () => xp);
+}
+
+final appProvider = AsyncNotifierProvider<AppNotifier, AppData>(AppNotifier.new);
+
+/// Parsed installed skills, in install order. Invalid ones are skipped.
+final installedSkillsProvider = Provider<List<Skill>>((ref) {
+  final data = ref.watch(appProvider).value;
+  if (data == null) return const [];
+  const parser = SkillParser();
+  final out = <Skill>[];
+  for (final md in data.installed.values) {
+    try {
+      out.add(parser.parse(md));
+    } catch (_) {}
+  }
+  return out;
+});
+
+final currentSkillProvider = Provider<Skill?>((ref) {
+  final skills = ref.watch(installedSkillsProvider);
+  if (skills.isEmpty) return null;
+  final id = ref.watch(appProvider).value?.currentSkillId;
+  return skills.firstWhere((s) => s.id == id, orElse: () => skills.first);
+});
+
+/// Number of practice items due today, for the tab badge.
+final dueCountProvider = Provider<int>((ref) {
+  final data = ref.watch(appProvider).value;
+  if (data == null) return 0;
+  return dueItems(data, ref.watch(installedSkillsProvider), ref.watch(todayProvider))
+      .length;
+});

@@ -1,5 +1,5 @@
 name: human_agent_protocol
-description: "A new Flutter project."
+description: "Learn human skills from shareable Markdown files: lessons, quizzes, drills and spaced practice."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -36,11 +36,10 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_riverpod: ^3.3.1
   yaml: ^3.1.3
-  flutter_markdown: ^0.7.7+1
   shared_preferences: ^2.5.4
   url_launcher: ^6.3.1
-  file_selector: ^0.9.3+4
-
+  flutter_markdown_plus: ^1.0.12
+  http: ^1.6.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -63,7 +62,7 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   assets:
-    - assets/skills/
+    - skills/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

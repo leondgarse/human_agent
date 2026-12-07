@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "id": "deploy_openclaw",
+      "file": "deploy_openclaw.md",
+      "name": "Deploy OpenClaw",
+      "description": "Self-host the OpenClaw assistant with Docker, from docs to a running container.",
+      "icon": "🦞",
+      "color": "#6366F1",
+      "level": "intermediate",
+      "author": "leondgarse",
+      "tags": [
+        "ai",
+        "devops",
+        "docker"
+      ],
+      "version": 1,
+      "lessons": 3,
+      "drills": 3
+    },
+    {
+      "id": "freestyle_swimming",
+      "file": "freestyle_swimming.md",
+      "name": "Freestyle Swimming",
+      "description": "Go from floating to swimming 100 m of relaxed front crawl.",
+      "icon": "🏊",
+      "color": "#0EA5E9",
+      "level": "beginner",
+      "author": "leondgarse",
+      "tags": [
+        "sports",
+        "water",
+        "fitness"
+      ],
+      "version": 1,
+      "lessons": 8,
+      "drills": 12
+    },
+    {
+      "id": "guitar_basics",
+      "file": "guitar_basics.md",
+      "name": "Guitar Basics",
+      "description": "Learn four open chords, a strumming pattern and play your first song.",
+      "icon": "🎸",
+      "color": "#F97316",
+      "level": "beginner",
+      "author": "leondgarse",
+      "tags": [
+        "music",
+        "guitar"
+      ],
+      "version": 1,
+      "lessons": 8,
+      "drills": 9
+    },
+    {
+      "id": "gym_fundamentals",
+      "file": "gym_fundamentals.md",
+      "name": "Gym Fundamentals",
+      "description": "Warm up, train your core and build cardio fitness with three sessions a week.",
+      "icon": "🏋️",
+      "color": "#DC2626",
+      "level": "beginner",
+      "author": "leondgarse",
+      "tags": [
+        "fitness",
+        "strength"
+      ],
+      "version": 1,
+      "lessons": 3,
+      "drills": 6
+    },
+    {
+      "id": "morning_routine",
+      "file": "morning_routine.md",
+      "name": "Morning Routine",
+      "description": "Build a 15-minute morning routine of water, intentions, movement and a cold finish.",
+      "icon": "🌅",
+      "color": "#EAB308",
+      "level": "beginner",
+      "author": "leondgarse",
+      "tags": [
+        "habits",
+        "health"
+      ],
+      "version": 1,
+      "lessons": 3,
+      "drills": 6
+    },
+    {
+      "id": "work_life_balance",
+      "file": "work_life_balance.md",
+      "name": "Work-Life Balance",
+      "description": "Plan your day, protect focus time and make room for life outside work.",
+      "icon": "⚖️",
+      "color": "#10B981",
+      "level": "beginner",
+      "author": "leondgarse",
+      "tags": [
+        "habits",
+        "productivity",
+        "wellbeing"
+      ],
+      "version": 1,
+      "lessons": 4,
+      "drills": 4
+    }
+  ]
+}

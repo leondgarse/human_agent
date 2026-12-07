@@ -1,86 +1,101 @@
-# Human Agent Protocol
+# Human Skills
 
-A Flutter app that treats you as an AI agent executing real-world skills. Define skills in Markdown, check off tasks, and track **Wisdom**, **Strength**, and **Endurance** as you level up.
+Learn real-world skills, like freestyle swimming or guitar, in short lessons, then
+practise them for real until they stick.
 
-## What it does
+Like an AI agent's `SKILL.md`, every skill is **one Markdown file**. Anyone can
+write one and share it with everyone else through this repository.
 
-- **Skills** = structured protocols (e.g. "Gym Workout", "Work Life Balance")
-- **Tasks** = individual steps inside each skill, each with an XP reward and a schedule type
-- **Repeating tasks** = `repeat:N` creates N individually-checkable instances per week or day
-- **Due times** = `due:HH:MM` shows a time badge and a one-tap "Add to Google Calendar" button
-- **Three metrics**: Wisdom (cognitive), Strength (physical), Endurance (consistency)
-- **Daily Daemon**: if your morning routine isn't done by 7:30 AM, all XP gains are reduced to ×0.8 for the day
+<p>
+  <img src="docs/screenshots/learn.png" width="200" alt="Learning path">
+  <img src="docs/screenshots/lesson_quiz.png" width="200" alt="Quiz with feedback">
+  <img src="docs/screenshots/lesson_drill.png" width="200" alt="Drill with rep counter">
+  <img src="docs/screenshots/practice.png" width="200" alt="Practice tab">
+</p>
 
-## Task schedule types
+## How it works
 
-| Type | Behaviour |
-|---|---|
-| ONE-OFF | Completed once, stays done forever |
-| DAILY | Must be re-done each calendar day |
-| WEEKLY | Must be re-done each Mon–Sun week |
+- **Learn**: each skill is a path of units and lessons that unlock in order. A lesson
+  is a few steps: **Learn** cards, **Quiz** questions (missed ones come back at the end of
+  the lesson) and **Drills** you physically do, with a rep counter or timer. Not at the
+  pool right now? Tap *Later* and the drill waits in Practice.
+- **Practice**: every quiz and drill from a finished lesson joins your practice deck.
+  Rate each one *Hard / OK / Easy* and it comes back after 1 to 32 days (spaced
+  repetition), so you practise what you are about to forget.
+- **Progress**: XP, a daily goal, a day streak and an activity heatmap.
+- **Share**: browse community skills in **Explore**, import any skill from a link,
+  write your own in the in-app editor, and publish it with one tap. The app opens
+  GitHub with your file ready for a pull request.
 
-## Skill Markdown format
+## Write a skill
 
-```yaml
+```markdown
 ---
-id: my_skill_v1
-target_metrics:
-  wisdom: 15
-  strength: 0
-  endurance: 5
-tags:
-  - AI
-  - DevOps
+id: freestyle_swimming
+name: Freestyle Swimming
+description: Go from floating to swimming 100 m of relaxed front crawl.
+icon: 🏊
+color: "#0EA5E9"
+level: beginner
+tags: [sports, water]
 ---
 
-# Skill Title
+# Freestyle Swimming
 
-A short description.
+## Water comfort                      ← unit
 
-- [ ] Task one {points:5}
-- [ ] Daily task {points:10, type:daily}
-- [ ] Daily with alarm {points:10, type:daily, due:08:30}
-- [ ] Weekly task {points:5, type:weekly}
-- [ ] Weekly ×3 sessions {points:10, type:weekly, repeat:3}
+### Breathe out underwater            ← lesson
+
+#### Learn
+Breathe **out** continuously while your face is in the water…
+
+#### Quiz
+Your face is in the water. What should you be doing?
+- [ ] Holding your breath
+- [x] Breathing out slowly
+> Exhaling underwater means you only need to inhale when you turn.
+
+#### Drill: Bobbing {reps: 10}
+Stand in chest-deep water, sink, hum out bubbles, push up and inhale.
 ```
 
-Supported `target_metrics` keys: `wisdom`, `strength`, `endurance`.
+The full format is in [`skills/README.md`](skills/README.md). Existing skills:
+[swimming](skills/freestyle_swimming.md), [guitar](skills/guitar_basics.md),
+[gym](skills/gym_fundamentals.md), [morning routine](skills/morning_routine.md),
+[work-life balance](skills/work_life_balance.md), [OpenClaw](skills/deploy_openclaw.md).
 
-`repeat:N` — splits the task into N individually-checkable rows (e.g. 3 gym sessions per week).
-`due:HH:MM` — shows a clock badge on the row and an icon to open Google Calendar with a recurring event.
+### Share it
 
-## Built-in skills
+1. Add `skills/<id>.md` (the in-app **Share** button opens GitHub's editor pre-filled).
+2. Run `dart run tool/build_index.dart` to validate it and update `skills/index.json`.
+   If you used the web editor, CI tells you if anything is wrong.
+3. Open a pull request. Once merged, the skill appears in everyone's **Explore** tab.
 
-| File | ID | Focus |
-|---|---|---|
-| `morning_routine.md` | `morning_routine_v1` | Daily boot sequence (Endurance) |
-| `gym_workout.md` | `gym_workout_v1` | 3× weekly gym sessions (Strength) |
-| `deploy_openclaw.md` | `openclaw_v1` | One-off project deployment (Wisdom+Endurance) |
-| `work_life_balance.md` | `work_life_balance_v1` | Daily focus + weekly lifestyle habits (Wisdom+Endurance) |
-
-## Running
+## Develop
 
 ```bash
-flutter run -d linux     # Linux desktop
-flutter run -d android   # Android
-flutter run -d chrome    # Web
-flutter build apk        # Release APK
-flutter test             # Tests
+flutter pub get
+flutter run -d macos          # or: -d chrome, -d ios, -d android
+flutter test                  # unit + widget tests
+dart run tool/build_index.dart          # rebuild skills/index.json
+SCREENSHOTS=1 flutter test test/screenshots   # regenerate docs/screenshots
 ```
 
-## Project structure
+macOS and iOS builds need Xcode and CocoaPods; see `flutter doctor`.
 
 ```
 lib/
-├── main.dart                              # App entry point
-├── models/skill_profile.dart              # SkillProfile, SkillTask (repeatCount, dueTime)
-├── services/markdown_parser_service.dart  # YAML frontmatter + task regex parser
-├── state/human_agent_state.dart           # AsyncNotifier, HumanMetrics, SharedPreferences
-└── ui/mission_control.dart                # All UI widgets + launchCalendarUrl()
-
-assets/skills/
-├── morning_routine.md
-├── gym_workout.md
-├── deploy_openclaw.md
-└── work_life_balance.md
+├── main.dart                 app + theme, phone-width column on desktop
+├── models/skill.dart         Skill → SkillUnit → Lesson → LearnStep | QuizStep | DrillStep
+├── services/
+│   ├── skill_parser.dart     Markdown → Skill, with line-numbered errors
+│   ├── skill_index.dart      builds skills/index.json (pure Dart, used by tool/)
+│   └── catalog.dart          bundled + GitHub registry skills, import from URL, share link
+├── state/
+│   ├── progress.dart         AppData, XP, streaks, spaced repetition, practice planning (pure)
+│   └── app_state.dart        Riverpod notifier + SharedPreferences persistence
+└── ui/                       shell (tabs), learn/practice/explore/profile tabs,
+                              lesson & practice sessions, step views, editor
+skills/                       the skill registry (bundled into the app as assets)
+tool/build_index.dart         validates skills and regenerates index.json
 ```

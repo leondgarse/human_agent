@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'ui/mission_control.dart';
+
+import 'ui/shell.dart';
+import 'ui/theme.dart';
 
 void main() {
-  runApp(
-    const ProviderScope(
-      child: HumanAgentApp(),
-    ),
-  );
+  runApp(const ProviderScope(child: HumanAgentApp()));
 }
 
 class HumanAgentApp extends StatelessWidget {
@@ -16,19 +14,20 @@ class HumanAgentApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Human Agent Protocol',
+      title: 'Human Skills',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        brightness: Brightness.light,
-        scaffoldBackgroundColor: const Color(0xFFF8F7F2),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2563EB),
-          brightness: Brightness.light,
+      theme: buildTheme(),
+      // Phone-first layout: on wide windows keep a phone-width column.
+      builder: (context, child) => ColoredBox(
+        color: const Color(0xFFECECE6),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: child,
+          ),
         ),
-        fontFamily: 'monospace',
-        useMaterial3: true,
       ),
-      home: const MissionControl(),
+      home: const AppShell(),
     );
   }
 }
