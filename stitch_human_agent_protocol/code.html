@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Gloria+Hallelujah&amp;family=Noto+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "wisdom": "#00d2ff",
+                        "strength": "#dc2626",
+                        "endurance": "#f97316",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk"],
+                        "handwritten": ["Gloria Hallelujah"],
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .notebook-lines {
+            background-image: linear-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 100% 2rem;
+        }
+        .paper-texture {
+            background-color: #fdfdfd;
+            background-image: radial-gradient(#d1d5db 0.5px, transparent 0.5px);
+            background-size: 24px 24px;
+        }
+        .divider-tab {
+            clip-path: polygon(0% 0%, 85% 0%, 100% 100%, 0% 100%);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen flex justify-center">
+<div class="relative w-full max-w-[430px] h-screen bg-white shadow-2xl flex flex-col overflow-hidden">
+<!-- Header -->
+<header class="flex items-center justify-between px-6 pt-6 pb-2 bg-white">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-3xl">fingerprint</span>
+<h1 class="text-lg font-bold tracking-tight text-slate-900">HUMAN AGENT PROTOCOL</h1>
+</div>
+<div class="size-10 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden border-2 border-primary/20">
+<img alt="User Profile Avatar" data-alt="Portrait of a smiling cartoon male character" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCorZB-oBNYSQudDSelAJhlnQeqLcJuY8szMZp79LNC41101OD8siozKs8amjrMpEjo7ieKFf2rN01THfSDB4sugJWaF90g1ojlEVsHDVJnnaA1cjtERbKNW_CEH2N-JMb-D5uxpOmEwu1ebHH27Giw1ZLvct6sxu2W2EvGn4STa2ZL-2auMhE0083i-gZ9OgzMlS7OJcNTYxyb24shKqRfdt227i48GrB_KKqMhYT3f8p1LZpex88k2vNytEPmpXSdIn_JrBhWl59b"/>
+</div>
+</header>
+<!-- Glassmorphic State Dashboard -->
+<section class="px-4 py-4 relative">
+<div class="glass-panel rounded-xl p-5 shadow-sm border border-slate-200">
+<h2 class="text-sm font-bold uppercase tracking-widest text-slate-500 mb-4">State Dashboard</h2>
+<div class="space-y-4">
+<!-- Wisdom -->
+<div class="space-y-1">
+<div class="flex justify-between items-end">
+<span class="text-xs font-bold text-slate-700">WISDOM</span>
+<span class="text-xs font-medium text-wisdom">45%</span>
+</div>
+<div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-wisdom rounded-full" style="width: 45%;"></div>
+</div>
+</div>
+<!-- Strength -->
+<div class="space-y-1">
+<div class="flex justify-between items-end">
+<span class="text-xs font-bold text-slate-700">STRENGTH</span>
+<span class="text-xs font-medium text-strength">82%</span>
+</div>
+<div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-strength rounded-full" style="width: 82%;"></div>
+</div>
+</div>
+<!-- Endurance -->
+<div class="space-y-1">
+<div class="flex justify-between items-end">
+<span class="text-xs font-bold text-slate-700">ENDURANCE</span>
+<span class="text-xs font-medium text-endurance">30%</span>
+</div>
+<div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-endurance rounded-full" style="width: 30%;"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Notebook Divider Tabs -->
+<nav class="flex px-2 overflow-x-auto no-scrollbar gap-1 pt-2">
+<div class="divider-tab bg-primary text-white px-4 py-2 text-[10px] font-bold uppercase shrink-0">Daily</div>
+<div class="divider-tab bg-amber-400 text-amber-900 px-4 py-2 text-[10px] font-bold uppercase shrink-0">Weekly</div>
+<div class="divider-tab bg-emerald-500 text-white px-4 py-2 text-[10px] font-bold uppercase shrink-0">Monthly</div>
+<div class="divider-tab bg-rose-500 text-white px-4 py-2 text-[10px] font-bold uppercase shrink-0">Yearly</div>
+<div class="divider-tab bg-slate-800 text-white px-4 py-2 text-[10px] font-bold uppercase shrink-0">No Limit</div>
+<div class="divider-tab bg-indigo-600 text-white px-4 py-2 text-[10px] font-bold uppercase shrink-0">Marketplace</div>
+</nav>
+<!-- Notebook Content Area -->
+<main class="flex-1 paper-texture border-t-4 border-primary relative overflow-y-auto">
+<div class="notebook-lines min-h-full px-8 py-6">
+<!-- Date Header -->
+<div class="mb-8 border-b-2 border-primary/20 pb-1 inline-block">
+<p class="font-handwritten text-xl text-slate-700">Monday, Oct 24th</p>
+</div>
+<!-- Tasks -->
+<div class="space-y-4">
+<!-- Task 1: Completed -->
+<div class="flex items-start gap-4">
+<div class="mt-1 size-5 border-2 border-slate-400 rounded flex items-center justify-center bg-slate-100">
+<span class="material-symbols-outlined text-slate-600 text-sm font-bold">close</span>
+</div>
+<p class="font-handwritten text-lg text-slate-500 line-through decoration-slate-400">Initialize sensory calibration</p>
+</div>
+<!-- Task 2: Expanded -->
+<div class="space-y-3 bg-white/50 p-2 rounded-lg -mx-2 border border-slate-100 shadow-sm">
+<div class="flex items-start gap-4">
+<div class="mt-1 size-5 border-2 border-primary rounded flex items-center justify-center"></div>
+<div class="flex-1">
+<p class="font-handwritten text-lg text-slate-800">Execute neural mapping for OpenClaw</p>
+<!-- Skill Badge -->
+<div class="mt-2 inline-flex items-center gap-2 bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-[10px] font-bold border border-indigo-200">
+<span class="material-symbols-outlined text-sm">terminal</span>
+                                    DEPLOYED: deploy_openclaw
+                                </div>
+<!-- Nested Subtasks -->
+<div class="mt-4 ml-4 space-y-3 border-l-2 border-primary/10 pl-4">
+<div class="flex items-center gap-3">
+<div class="size-4 border border-slate-400 rounded"></div>
+<p class="font-handwritten text-base text-slate-600">Verify logic gates</p>
+</div>
+<div class="flex items-center gap-3">
+<div class="size-4 border border-slate-400 rounded"></div>
+<p class="font-handwritten text-base text-slate-600">Sync with local grid</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Task 3 -->
+<div class="flex items-start gap-4">
+<div class="mt-1 size-5 border-2 border-slate-400 rounded"></div>
+<p class="font-handwritten text-lg text-slate-800">Optimize wisdom allocation</p>
+</div>
+<!-- Task 4 -->
+<div class="flex items-start gap-4">
+<div class="mt-1 size-5 border-2 border-slate-400 rounded"></div>
+<p class="font-handwritten text-lg text-slate-800">Review protocol logs v4.2</p>
+</div>
+</div>
+<!-- Floating Ink Splatter Decorative element -->
+<div class="absolute bottom-10 right-10 opacity-10 pointer-events-none">
+<span class="material-symbols-outlined text-6xl text-slate-900">water_drop</span>
+</div>
+</div>
+</main>
+<!-- iOS Bottom Navigation -->
+<div class="bg-white border-t border-slate-100 px-6 pt-2 pb-8 flex justify-between items-center">
+<a class="flex flex-col items-center gap-1 text-primary" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-[10px] font-bold uppercase">Home</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-slate-400" href="#">
+<span class="material-symbols-outlined">psychology</span>
+<span class="text-[10px] font-bold uppercase">Skills</span>
+</a>
+<div class="size-12 -mt-10 bg-primary rounded-full flex items-center justify-center text-white shadow-lg border-4 border-white">
+<span class="material-symbols-outlined text-2xl">add</span>
+</div>
+<a class="flex flex-col items-center gap-1 text-slate-400" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="text-[10px] font-bold uppercase">Notes</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-slate-400" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="text-[10px] font-bold uppercase">Agent</span>
+</a>
+</div>
+</div>
+</body></html>
