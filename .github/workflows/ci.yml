@@ -13,6 +13,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.47.9  # match local; newer versions deprecate material.dart
           cache: true
       - run: flutter pub get
       - name: Validate skills and index.json
