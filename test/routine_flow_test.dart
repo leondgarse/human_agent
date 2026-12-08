@@ -40,6 +40,9 @@ void main() {
         values: {'distance': 400},
         day: '2026-01-06');
 
+    // Load the catalog (real asset IO) outside the fake clock, so an Explore
+    // loading spinner can't keep pumpAndSettle busy.
+    await tester.runAsync(() => container.read(catalogProvider.future));
     await tester.pumpWidget(UncontrolledProviderScope(
         container: container, child: const HumanAgentApp()));
     await tester.pumpAndSettle();
@@ -110,5 +113,41 @@ void main() {
     expect(find.text('+200 m vs last'), findsOneWidget);
     expect(find.text('Best 600 m'), findsOneWidget);
     expect(find.byType(TrendChart), findsOneWidget);
+  });
+
+  testWidgets('Learn offers to update an outdated installed skill', (tester) async {
+    tester.view.physicalSize = const Size(400, 860);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    SharedPreferences.setMockInitialValues({});
+
+    final container = ProviderContainer(overrides: [
+      clockProvider.overrideWithValue(() => DateTime(2026, 1, 10, 9)),
+      catalogServiceProvider.overrideWithValue(CatalogService(
+          client: MockClient((_) async => http.Response('offline', 503)))),
+    ]);
+    addTearDown(container.dispose);
+    await container.read(appProvider.future);
+    final current = File('skills/freestyle_swimming.md').readAsStringSync();
+    final version = RegExp(r'^version: (\d+)$', multiLine: true)
+        .firstMatch(current)!
+        .group(1)!;
+    await container.read(appProvider.notifier).installSkill(current
+        .replaceFirst('version: $version', 'version: 0'));
+
+    // Load the catalog (real asset IO) outside the fake clock, so an Explore
+    // loading spinner can't keep pumpAndSettle busy.
+    await tester.runAsync(() => container.read(catalogProvider.future));
+    await tester.pumpWidget(UncontrolledProviderScope(
+        container: container, child: const HumanAgentApp()));
+    await tester.pumpAndSettle();
+    expect(find.text('Version $version is available'), findsOneWidget);
+    await tester.tap(find.text('UPDATE'));
+    await tester.pumpAndSettle();
+    expect(find.text('Version $version is available'), findsNothing);
+    expect(container.read(currentSkillProvider)!.version, int.parse(version));
   });
 }

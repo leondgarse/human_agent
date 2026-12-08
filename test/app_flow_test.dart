@@ -28,6 +28,9 @@ void main() {
     ]);
     addTearDown(container.dispose);
 
+    // Load the catalog (real asset IO) outside the fake clock, so an Explore
+    // loading spinner can't keep pumpAndSettle busy.
+    await tester.runAsync(() => container.read(catalogProvider.future));
     await tester.pumpWidget(
         UncontrolledProviderScope(container: container, child: const HumanAgentApp()));
     await tester.pumpAndSettle();

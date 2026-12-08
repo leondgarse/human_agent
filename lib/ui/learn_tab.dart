@@ -28,6 +28,7 @@ class LearnTab extends ConsumerWidget {
         bottom: false,
         child: Column(children: [
           _TopBar(skill: skill, data: data, today: today),
+          _UpdateBanner(skill: skill),
           Expanded(
             // Not a lazy ListView: every node is built so the current lesson
             // can scroll itself into view.
@@ -50,6 +51,84 @@ class LearnTab extends ConsumerWidget {
                 if (data.nextLesson(skill) == null) _SkillDone(skill: skill),
               ]),
             ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Shown when the catalog (bundled or GitHub) has a newer version of [skill].
+class _UpdateBanner extends ConsumerStatefulWidget {
+  final Skill skill;
+
+  const _UpdateBanner({required this.skill});
+
+  @override
+  ConsumerState<_UpdateBanner> createState() => _UpdateBannerState();
+}
+
+class _UpdateBannerState extends ConsumerState<_UpdateBanner> {
+  bool _busy = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final catalog = ref.watch(catalogProvider).value;
+    CatalogEntry? entry;
+    for (final e in catalog?.entries ?? const <CatalogEntry>[]) {
+      if (e.id == widget.skill.id && e.version > widget.skill.version) entry = e;
+    }
+    if (entry == null) return const SizedBox.shrink();
+    final newer = entry;
+    final color = skillColor(widget.skill.color);
+
+    Future<void> update() async {
+      setState(() => _busy = true);
+      try {
+        final md = newer.markdown ??
+            await ref.read(catalogServiceProvider).fetch(newer);
+        await ref.read(appProvider.notifier).installSkill(md);
+        if (context.mounted) {
+          showToast(context, 'Updated ${newer.name} to v${newer.version}');
+        }
+      } catch (e) {
+        if (context.mounted) showToast(context, 'Update failed: $e');
+      } finally {
+        if (mounted) setState(() => _busy = false);
+      }
+    }
+
+    final extras = [
+      if (newer.videos > 0) plural(newer.videos, 'video'),
+      if (newer.routines > 0) plural(newer.routines, 'routine'),
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
+      child: Panel(
+        color: tint(color, 0.9),
+        borderColor: tint(color, 0.5),
+        padding: const EdgeInsets.all(14),
+        child: Row(children: [
+          Icon(Icons.system_update_alt_rounded, color: shade(color, 0.1)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Version ${newer.version} is available',
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w800, fontSize: 16)),
+              Text(
+                  extras.isEmpty
+                      ? 'You have v${widget.skill.version}.'
+                      : 'Now with ${extras.join(' and ')}. You have v${widget.skill.version}.',
+                  style: const TextStyle(color: C.inkSoft)),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          ChunkyButton(
+            label: 'Update',
+            expand: false,
+            color: color,
+            onPressed: _busy ? null : update,
           ),
         ]),
       ),
