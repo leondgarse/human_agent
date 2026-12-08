@@ -74,6 +74,26 @@
       "drills": 6
     },
     {
+      "id": "latte_art",
+      "file": "latte_art.md",
+      "name": "Latte Art",
+      "description": "Steam silky milk and pour a heart, rosetta, tulip and swan, with a video clip for every step.",
+      "icon": "☕",
+      "color": "#92400E",
+      "level": "beginner",
+      "author": "leondgarse",
+      "tags": [
+        "coffee",
+        "food",
+        "hobby"
+      ],
+      "version": 1,
+      "lessons": 12,
+      "drills": 9,
+      "videos": 32,
+      "routines": 3
+    },
+    {
       "id": "morning_routine",
       "file": "morning_routine.md",
       "name": "Morning Routine",
