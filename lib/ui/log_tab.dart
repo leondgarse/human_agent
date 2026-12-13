@@ -71,9 +71,9 @@ class _LogTabState extends ConsumerState<LogTab> {
         hoverElevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: shade(color), width: 2),
+
         ),
-        backgroundColor: color,
+        backgroundColor: C.primary,
         foregroundColor: Colors.white,
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute(
@@ -106,7 +106,7 @@ class _LogTabState extends ConsumerState<LogTab> {
                   children: [
                     for (final s in skills) ...[
                       ChoiceChip(
-                        label: Text('${s.icon} ${s.name}'),
+                        label: Text(s.name),
                         selected: s.id == skill.id,
                         onSelected: (_) => setState(() => _skillId = s.id),
                       ),

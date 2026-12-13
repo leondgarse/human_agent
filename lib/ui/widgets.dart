@@ -32,7 +32,7 @@ class ChunkyButton extends StatefulWidget {
 
 class _ChunkyButtonState extends State<ChunkyButton> {
   bool _down = false;
-  static const _lip = 4.0;
+  static const _lip = 1.5;
 
   @override
   Widget build(BuildContext context) {
@@ -184,13 +184,13 @@ class StatChip extends StatelessWidget {
       const SizedBox(width: 4),
       Text(value,
           style: TextStyle(
-              color: color, fontWeight: FontWeight.w800, fontSize: 16)),
+              color: C.ink, fontWeight: FontWeight.w700, fontSize: 15)),
     ]);
     return tooltip == null ? chip : Tooltip(message: tooltip!, child: chip);
   }
 }
 
-/// Square tile showing a skill's emoji on its colour.
+/// Use scalable glyphs for bundled skills, preserving custom emoji.
 class SkillIcon extends StatelessWidget {
   final String icon;
   final Color color;
@@ -201,16 +201,27 @@ class SkillIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final glyph = switch (icon) {
+      '🏊' => Icons.pool_rounded,
+      '🎸' => Icons.music_note_rounded,
+      '🏋️' => Icons.fitness_center_rounded,
+      '🌅' => Icons.wb_twilight_rounded,
+      '☕' => Icons.local_cafe_rounded,
+      '⚖️' => Icons.balance_rounded,
+      '🦞' => Icons.terminal_rounded,
+      _ => null,
+    };
     return Container(
       width: size,
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: tint(color, 0.82),
+        color: tint(color, 0.89),
         borderRadius: BorderRadius.circular(size * 0.28),
-        border: Border.all(color: tint(color, 0.6), width: 2),
       ),
-      child: Text(icon, style: TextStyle(fontSize: size * 0.5)),
+      child: glyph == null
+          ? Text(icon, style: TextStyle(fontSize: size * 0.5))
+          : Icon(glyph, size: size * .56, color: shade(color, .12)),
     );
   }
 }
@@ -239,7 +250,7 @@ class Panel extends StatelessWidget {
       color: color ?? C.surface,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
-        side: BorderSide(color: borderColor ?? C.line, width: 2),
+        side: BorderSide(color: borderColor ?? C.line, width: borderColor == null ? 1 : 1.5),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

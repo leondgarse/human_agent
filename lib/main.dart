@@ -19,7 +19,7 @@ class HumanAgentApp extends StatelessWidget {
       theme: buildTheme(),
       // Phone-first layout: on wide windows keep a phone-width column.
       builder: (context, child) => ColoredBox(
-        color: const Color(0xFFECECE6),
+        color: const Color(0xFFE2EBE9),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),

@@ -75,7 +75,7 @@ class RoutineCard extends StatelessWidget {
             const SizedBox(height: 3),
             Text(
               [
-                if (showSkill) '${status.skill.icon} ${status.skill.name}',
+                if (showSkill) status.skill.name,
                 r.scheduleLabel,
                 if (r.videos.isNotEmpty) plural(r.videos.length, 'video'),
               ].join(' · '),
@@ -185,7 +185,7 @@ class _RoutineSheet extends ConsumerWidget {
             controller: scroll,
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
             children: [
-              Text('${skill.icon}  ${skill.name} · ${r.scheduleLabel}',
+              Text('${skill.name} · ${r.scheduleLabel}',
                   style: const TextStyle(
                       color: C.inkSoft, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),

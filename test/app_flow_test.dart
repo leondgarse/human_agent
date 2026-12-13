@@ -15,7 +15,6 @@ void main() {
     tester.view.physicalSize = const Size(400, 860);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    // Reduce motion stops the looping START bubble so pumpAndSettle can settle.
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
@@ -40,10 +39,10 @@ void main() {
     await tester.tap(find.text('Freestyle Swimming'));
     await tester.pumpAndSettle();
 
-    // Path is shown with the first lesson as current.
-    expect(find.text('Breathe out underwater'), findsOneWidget);
+    // Both the next lesson card and the expanded unit show the current lesson.
+    expect(find.text('Breathe out underwater'), findsNWidgets(2));
     expect(find.text('START'), findsOneWidget);
-    await tester.tap(find.text('Breathe out underwater'));
+    await tester.tap(find.text('START'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('START  +10 XP'));
     await tester.pumpAndSettle();
@@ -108,7 +107,7 @@ void main() {
     final data = container.read(appProvider).requireValue;
     expect(data.totalXp, 10);
     expect(data.isLessonDone('freestyle_swimming', 'breathe-out-underwater'), isTrue);
-    expect(find.text('Float and glide'), findsOneWidget);
+    expect(find.text('Float and glide'), findsNWidgets(2));
 
     // Today lists the routines and the review deck; nothing due for review
     // yet, so "extra practice".

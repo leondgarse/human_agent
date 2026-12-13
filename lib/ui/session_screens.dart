@@ -303,7 +303,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                       mode: StepMode.practice,
                       metrics: item.skill.metrics,
                       contextLabel:
-                          '${item.skill.icon}  ${item.skill.name} · ${item.lesson.title}',
+                          '${item.skill.name} · ${item.lesson.title}',
                       onDone: _onDone,
                     ),
                   ),

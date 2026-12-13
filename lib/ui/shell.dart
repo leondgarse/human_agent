@@ -7,6 +7,7 @@ import 'learn_tab.dart';
 import 'log_tab.dart';
 import 'profile_tab.dart';
 import 'today_tab.dart';
+import 'theme.dart';
 
 enum AppTab { learn, today, log, explore, profile }
 
@@ -45,7 +46,7 @@ class AppShell extends ConsumerWidget {
       ),
       bottomNavigationBar: DecoratedBox(
         decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: Color(0xFFE6E6E1), width: 2)),
+          border: Border(top: BorderSide(color: C.line)),
         ),
         child: NavigationBar(
           selectedIndex: tab.index,

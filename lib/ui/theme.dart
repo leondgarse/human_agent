@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 
 abstract final class C {
-  static const bg = Color(0xFFF7F7F3);
+  static const bg = Color(0xFFF4F7F6);
   static const surface = Colors.white;
-  static const line = Color(0xFFE6E6E1);
-  static const ink = Color(0xFF1E2330);
-  static const inkSoft = Color(0xFF6B7080);
-  static const inkFaint = Color(0xFFA3A7B3);
-  static const locked = Color(0xFFDCDDD8);
+  static const line = Color(0xFFDDE7E4);
+  static const ink = Color(0xFF122F33);
+  static const inkSoft = Color(0xFF526C70);
+  static const inkFaint = Color(0xFF788F91);
+  static const locked = Color(0xFFDCE6E4);
 
-  static const primary = Color(0xFF6C4CF5);
-  static const streak = Color(0xFFF97316);
-  static const xp = Color(0xFFEAB308);
-  static const good = Color(0xFF16A34A);
-  static const goodBg = Color(0xFFDCFCE7);
+  static const primary = Color(0xFF006D68);
+  static const streak = Color(0xFFD95720);
+  static const xp = Color(0xFFB67405);
+  static const good = Color(0xFF087F62);
+  static const goodBg = Color(0xFFDEF6EC);
   static const bad = Color(0xFFDC2626);
   static const badBg = Color(0xFFFEE2E2);
 }
@@ -41,7 +41,7 @@ ThemeData buildTheme() {
   final text = base.textTheme.apply(bodyColor: C.ink, displayColor: C.ink);
   return base.copyWith(
     textTheme: text.copyWith(
-      headlineMedium: text.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5),
+      headlineMedium: text.headlineMedium?.copyWith(fontWeight: FontWeight.w800, fontSize: 31, letterSpacing: -1),
       headlineSmall: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.3),
       titleLarge: text.titleLarge?.copyWith(fontWeight: FontWeight.w800),
       titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -80,11 +80,11 @@ ThemeData buildTheme() {
       fillColor: C.surface,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: C.line, width: 2),
+        borderSide: const BorderSide(color: C.line),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: C.line, width: 2),
+        borderSide: const BorderSide(color: C.line),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),

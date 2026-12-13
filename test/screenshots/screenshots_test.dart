@@ -153,7 +153,7 @@ void main() {
     }
 
     await shot('learn');
-    await tester.tap(find.text('Flutter kick'));
+    await tester.tap(find.text('START'));
     await tester.pumpAndSettle();
     await shot('lesson_sheet');
     await tester.tap(find.text('START  +10 XP'));
@@ -244,5 +244,14 @@ void main() {
             .first);
     await tester.tap(find.text('CREATE A SKILL'));
     await shot('editor');
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Learn'));
+    for (final id in data.installed.keys) {
+      await container.read(appProvider.notifier).removeSkill(id);
+    }
+    await shot('onboarding');
+    expect(find.text('What do you want to learn?'), findsOneWidget);
   });
 }

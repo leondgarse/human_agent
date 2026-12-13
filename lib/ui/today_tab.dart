@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/skill.dart';
 import '../state/app_state.dart';
 import '../state/progress.dart';
+import 'landscape.dart';
 import 'routines.dart';
 import 'session_screens.dart';
 import 'shell.dart';
@@ -153,49 +154,37 @@ class _TodayCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final allCaughtUp = dueCount == 0;
-    return Container(
-      decoration: BoxDecoration(
-        color: shade(C.primary, 0.12),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: C.primary,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            const Icon(Icons.bolt_rounded, color: Colors.white, size: 28),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                allCaughtUp ? 'All caught up!' : "Today's practice",
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 22),
-              ),
+    return Landscape(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.bolt_rounded, color: Colors.white, size: 28),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              allCaughtUp ? 'All caught up!' : "Today's practice",
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 22),
             ),
-          ]),
-          const SizedBox(height: 6),
-          Text(
-            allCaughtUp
-                ? 'Nothing is due. Practise your weakest items anyway?'
-                : '${plural(dueCount, 'item')} due · $deckSize in your deck',
-            style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.9), fontSize: 16),
-          ),
-          const SizedBox(height: 18),
-          ChunkyButton(
-            label: allCaughtUp ? 'Extra practice' : 'Start practice',
-            color: Colors.white,
-            textColor: C.primary,
-            onPressed: onStart,
           ),
         ]),
-      ),
+        const SizedBox(height: 6),
+        Text(
+          allCaughtUp
+              ? 'Nothing is due. Practise your weakest items anyway?'
+              : '${plural(dueCount, 'item')} due · $deckSize in your deck',
+          style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.9), fontSize: 16),
+        ),
+        const SizedBox(height: 18),
+        ChunkyButton(
+          label: allCaughtUp ? 'Extra practice' : 'Start practice',
+          color: Colors.white,
+          textColor: C.primary,
+          onPressed: onStart,
+        ),
+      ]),
     );
   }
 }
