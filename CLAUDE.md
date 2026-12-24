@@ -61,3 +61,13 @@ dart run tool/build_index.dart [--check]
 SCREENSHOTS=1 flutter test test/screenshots   # writes docs/screenshots/*.png
 flutter run -d macos
 ```
+
+## Release (Google Play)
+
+- App id `io.github.leondgarse.humanskills` (permanent on Play). Debug builds and the CI
+  APK (`SIDELOAD=1`, debug-signed) use a `.dev` suffix so they install next to it.
+- Release builds need `android/key.properties` + `keys/upload-keystore.jks` (git-ignored)
+  and fail without them.
+- `.github/workflows/publish.yml`: pushing a `vX.Y.Z` tag uploads to the internal track;
+  versionCode = X*10000 + Y*100 + Z, never reuse a version. Build only:
+  `gh workflow run publish.yml -f publish=false`.
