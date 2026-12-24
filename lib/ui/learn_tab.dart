@@ -7,6 +7,7 @@ import '../models/skill.dart';
 import '../services/catalog.dart';
 import '../state/app_state.dart';
 import '../state/progress.dart';
+import 'ai_course_screen.dart';
 import 'landscape.dart';
 import 'level_sheet.dart';
 import 'session_screens.dart';
@@ -67,6 +68,10 @@ class LearnTab extends ConsumerWidget {
                         TextButton(
                           onPressed: () => showLevelSheet(context, skill),
                           child: const Text('My level'),
+                        ),
+                        TextButton(
+                          onPressed: () => openAiCourse(context, adapt: skill),
+                          child: const Text('Adapt'),
                         ),
                       ],
                     ),

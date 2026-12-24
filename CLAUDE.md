@@ -34,6 +34,10 @@ Phone-first; desktop/web render a 520 px column. See README.md for the overview 
   validation, throws `BackupException`). `lib/services/backup_files.dart` opens the system
   file dialogs (`backupFilesProvider`, override in tests). New persisted `AppData` fields
   are included automatically; add checks for them in `_isValid`.
+- `lib/services/ai_course.dart`: prompts to adapt/create a course in any AI chat app and
+  `readAiCourse` for the pasted answer (no network calls). AI courses get an id ending in
+  `_mine`, so registry updates never overwrite them. When the skill format changes, update
+  its `_formatRules`. UI: `lib/ui/ai_course_screen.dart`; saving: `installAiCourse`.
 - `lib/ui/`: `shell.dart` (tabs Learn/Today/Log/Explore/Profile, `tabProvider`),
   `learn_tab.dart` (path, plan banner, onboarding, skill switcher), `today_tab.dart`
   (routines + review), `log_tab.dart` (metric trends `TrendChart`, history),
