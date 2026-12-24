@@ -15,4 +15,4 @@
 ## Polish
 - [ ] Sound effects and confetti on lesson complete (respecting reduce-motion).
 - [ ] Dark theme.
-- [ ] App icon and name ("Human Skills") on all platforms; the Linux application id still says human_agent_protocol (changing it moves saved progress).
+- [ ] App name ("Human Skills") on all platforms, Linux icon; the Linux application id still says human_agent_protocol (changing it moves saved progress).
