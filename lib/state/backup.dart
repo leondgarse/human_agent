@@ -75,6 +75,8 @@ Backup decodeBackup(String text) {
 /// stricter parser must not lock learners out of an old backup.
 bool _isValid(AppData d) =>
     d.dailyGoal > 0 &&
+    (d.reminderMinutes ?? 0) >= 0 &&
+    (d.reminderMinutes ?? 0) < 24 * 60 &&
     d.xpByDay.entries.every((e) => _isDay(e.key) && e.value >= 0) &&
     d.reviews.values.every((r) =>
         _isDay(r.due) &&

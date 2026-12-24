@@ -100,6 +100,10 @@ class AppNotifier extends AsyncNotifier<AppData> {
 
   Future<void> setDailyGoal(int xp) => _save(_data.copyWith(dailyGoal: xp));
 
+  /// Sets the daily reminder time (minutes after midnight), or turns it off.
+  Future<void> setReminder(int? minutes) => _save(_data.copyWith(
+      reminderMinutes: minutes, clearReminder: minutes == null));
+
   /// Replaces everything with [data], e.g. from an imported backup.
   Future<void> restore(AppData data) => _save(data);
 
@@ -107,6 +111,7 @@ class AppNotifier extends AsyncNotifier<AppData> {
         installed: _data.installed,
         currentSkillId: _data.currentSkillId,
         dailyGoal: _data.dailyGoal,
+        reminderMinutes: _data.reminderMinutes,
       ));
 
   /// Marks lessons as already known, or takes the mark off.

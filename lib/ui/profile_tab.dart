@@ -6,10 +6,12 @@ import 'package:url_launcher/url_launcher.dart';
 import '../models/skill.dart';
 import '../services/backup_files.dart';
 import '../services/catalog.dart';
+import '../services/notifications.dart';
 import '../state/app_state.dart';
 import '../state/backup.dart';
 import '../state/progress.dart';
 import 'ai_course_screen.dart';
+import 'reminder_panel.dart';
 import 'skill_editor.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -88,6 +90,11 @@ class ProfileTab extends ConsumerWidget {
               ]),
             ),
             const SizedBox(height: 24),
+            if (ref.watch(notificationsProvider).supported) ...[
+              const _Heading('Reminder'),
+              const ReminderPanel(),
+              const SizedBox(height: 24),
+            ],
             const _Heading('My skills'),
             for (final s in skills) ...[
               _MySkillRow(skill: s, done: data.lessonsPassed(s)),

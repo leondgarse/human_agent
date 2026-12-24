@@ -1,12 +1,10 @@
 # Human Skills: work board
 
-Features and release work for the app. 1.2.0 is on Google Play's internal testing track (2026-12-24).
+Features and release work for the app. Releases go to Google Play's internal testing track; the latest is the newest `v*` tag.
 
 ## In progress
 
 ## Next
-- [ ] **Reminders.** Local notification for the daily goal and due practice.
-  - Steps: notification plugin, permission prompt on Android 13+, a time setting in Profile; check on a real phone.
 - [ ] **Practice log per drill.** History of reps, times and notes for each drill, with charts.
   - Why: the Log tab already covers sessions and metrics; drills only save a value when they have a `log` metric.
 - [ ] **Inline video player.** Play lesson and drill videos in the app; they open externally now.
@@ -24,6 +22,8 @@ Features and release work for the app. 1.2.0 is on Google Play's internal testin
 
 ## Done
 
+- [x] **Reminders.** Local notification for the daily goal and due practice. — 1.3.0; still to confirm on the owner's phone (2026-12-24)
+  - Steps: notification plugin, permission prompt on Android 13+, a time setting in Profile; check on a real phone.
 - [x] **Export and import progress.** All progress as a JSON file, for backup and moving devices. — 1.2.0, commit 651b62c, tested on the owner's phone (2026-12-24)
   - Why: progress lives only on the device; changing the app id already left old installs behind.
   - Steps: `AppData.toJsonString` / `fromJsonString` exist; needs file save/pick, validation and a confirm before replacing.

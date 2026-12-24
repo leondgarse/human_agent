@@ -132,6 +132,9 @@ class AppData {
   final Map<String, int> xpByDay;
   final int dailyGoal;
 
+  /// Daily reminder time in minutes after midnight, or null for none.
+  final int? reminderMinutes;
+
   /// Training log, oldest first.
   final List<LogEntry> logs;
 
@@ -143,6 +146,7 @@ class AppData {
     this.reviews = const {},
     this.xpByDay = const {},
     this.dailyGoal = 20,
+    this.reminderMinutes,
     this.logs = const [],
   });
 
@@ -155,6 +159,8 @@ class AppData {
     Map<String, ReviewState>? reviews,
     Map<String, int>? xpByDay,
     int? dailyGoal,
+    int? reminderMinutes,
+    bool clearReminder = false,
     List<LogEntry>? logs,
   }) =>
       AppData(
@@ -166,6 +172,8 @@ class AppData {
         reviews: reviews ?? this.reviews,
         xpByDay: xpByDay ?? this.xpByDay,
         dailyGoal: dailyGoal ?? this.dailyGoal,
+        reminderMinutes:
+            clearReminder ? null : reminderMinutes ?? this.reminderMinutes,
         logs: logs ?? this.logs,
       );
 
@@ -295,6 +303,7 @@ class AppData {
         'reviews': reviews.map((k, v) => MapEntry(k, v.toJson())),
         'xp': xpByDay,
         'goal': dailyGoal,
+        if (reminderMinutes != null) 'reminder': reminderMinutes,
         'logs': [for (final e in logs) e.toJson()],
       });
 
@@ -318,6 +327,7 @@ class AppData {
       },
       xpByDay: Map<String, int>.from(j['xp'] as Map? ?? {}),
       dailyGoal: j['goal'] as int? ?? 20,
+      reminderMinutes: j['reminder'] as int?,
       logs: [
         for (final e in (j['logs'] as List? ?? const []))
           LogEntry.fromJson(Map<String, dynamic>.from(e as Map)),

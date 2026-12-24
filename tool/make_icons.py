@@ -77,6 +77,16 @@ foreground = scaled(symbol, 0.78)
 for name, d in DENSITIES.items():
     save(tile, RES / f'mipmap-{name}/ic_launcher.png', round(48 * d))
     save(foreground, RES / f'mipmap-{name}/ic_launcher_foreground.png', round(108 * d))
+# Status bar icon: only its alpha is used, so crop to the symbol and keep it big.
+box = symbol.getchannel('A').getbbox()
+side = round(max(box[2] - box[0], box[3] - box[1]) * 24 / 22)
+status = Image.new('RGBA', (side, side), (255, 255, 255, 0))
+white = Image.new('RGBA', symbol.size, (255, 255, 255, 255))
+white.putalpha(symbol.getchannel('A'))
+white = white.crop(box)
+status.paste(white, ((side - white.width) // 2, (side - white.height) // 2))
+for name, d in DENSITIES.items():
+    save(status, RES / f'drawable-{name}/ic_notification.png', round(24 * d))
 (RES / 'mipmap-anydpi-v26').mkdir(exist_ok=True)
 (RES / 'mipmap-anydpi-v26/ic_launcher.xml').write_text('''<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">

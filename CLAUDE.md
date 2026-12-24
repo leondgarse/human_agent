@@ -38,6 +38,10 @@ Phone-first; desktop/web render a 520 px column. See README.md for the overview 
   `readAiCourse` for the pasted answer (no network calls). AI courses get an id ending in
   `_mine`, so registry updates never overwrite them. When the skill format changes, update
   its `_formatRules`. UI: `lib/ui/ai_course_screen.dart`; saving: `installAiCourse`.
+- Reminders: `lib/state/reminders.dart` plans 14 days of notifications (pure),
+  `lib/services/notifications.dart` wraps the plugin (`notificationsProvider`, override in
+  tests), `lib/ui/reminder_sync.dart` reschedules on every change and on resume.
+  flutter_local_notifications stays at 22.x until the project moves to AGP 9 / SDK 37.
 - `lib/ui/`: `shell.dart` (tabs Learn/Today/Log/Explore/Profile, `tabProvider`),
   `learn_tab.dart` (path, plan banner, onboarding, skill switcher), `today_tab.dart`
   (routines + review), `log_tab.dart` (metric trends `TrendChart`, history),
