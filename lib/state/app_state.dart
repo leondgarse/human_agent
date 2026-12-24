@@ -193,7 +193,7 @@ class AppNotifier extends AsyncNotifier<AppData> {
   }) async {
     final today = _today;
     final entry = LogEntry(
-      id: '${ref.read(clockProvider)().microsecondsSinceEpoch}-${_random.nextInt(1 << 30)}',
+      id: _newId(),
       skillId: skillId,
       day: day ?? today,
       routineId: routineId,
@@ -215,6 +215,22 @@ class AppNotifier extends AsyncNotifier<AppData> {
 
   Future<void> deleteLog(String id) => _save(
       _data.copyWith(logs: _data.logs.where((e) => e.id != id).toList()));
+
+  /// Adds drills to the practice history, all on [day] if given.
+  Future<void> recordDrills(List<DrillRecord> done, {String? day}) async {
+    if (done.isEmpty) return;
+    await _save(_data.copyWith(
+        drills: sortedDrills([
+      ..._data.drills,
+      for (final d in done) d.saved(_newId(), day: day),
+    ])));
+  }
+
+  Future<void> deleteDrill(String id) => _save(
+      _data.copyWith(drills: _data.drills.where((d) => d.id != id).toList()));
+
+  String _newId() =>
+      '${ref.read(clockProvider)().microsecondsSinceEpoch}-${_random.nextInt(1 << 30)}';
 
   Map<String, int> _addXp(String day, int xp) =>
       Map<String, int>.from(_data.xpByDay)..update(day, (v) => v + xp, ifAbsent: () => xp);

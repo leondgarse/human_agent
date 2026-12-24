@@ -5,8 +5,6 @@ Features and release work for the app. Releases go to Google Play's internal tes
 ## In progress
 
 ## Next
-- [ ] **Practice log per drill.** History of reps, times and notes for each drill, with charts.
-  - Why: the Log tab already covers sessions and metrics; drills only save a value when they have a `log` metric.
 - [ ] **Inline video player.** Play lesson and drill videos in the app; they open externally now.
 - [ ] **Structured skill editor.** Forms for units, lessons and steps, next to the Markdown editor.
 
@@ -22,6 +20,8 @@ Features and release work for the app. Releases go to Google Play's internal tes
 
 ## Done
 
+- [x] **Practice log per drill.** History of reps, times and notes for each drill, with charts. — 1.4.0; still to confirm on the owner's phone (2026-12-24)
+  - Why: the Log tab already covers sessions and metrics; drills only save a value when they have a `log` metric.
 - [x] **Reminders.** Local notification for the daily goal and due practice. — 1.3.0; still to confirm on the owner's phone (2026-12-24)
   - Steps: notification plugin, permission prompt on Android 13+, a time setting in Profile; check on a real phone.
 - [x] **Export and import progress.** All progress as a JSON file, for backup and moving devices. — 1.2.0, commit 651b62c, tested on the owner's phone (2026-12-24)

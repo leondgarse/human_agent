@@ -350,6 +350,7 @@ class _RoutineScreenState extends ConsumerState<RoutineScreen> {
   int _pos = 0;
   int _done = 0;
   final _logged = <String, double>{};
+  final _drills = <DrillRecord>[];
 
   Color get _accent => skillColor(widget.skill.color);
 
@@ -358,6 +359,13 @@ class _RoutineScreenState extends ConsumerState<RoutineScreen> {
     if (!o.deferred) _done++;
     if (o.logged != null && step is DrillStep && step.logMetric != null) {
       _logged[step.logMetric!] = o.logged!;
+    }
+    if (o.record(step,
+            skillId: widget.skill.id,
+            name: step.title ?? widget.routine.title,
+            day: ref.read(todayProvider))
+        case final d?) {
+      _drills.add(d);
     }
     if (_pos + 1 < widget.routine.steps.length) {
       setState(() => _pos++);
@@ -368,6 +376,7 @@ class _RoutineScreenState extends ConsumerState<RoutineScreen> {
         skill: widget.skill,
         routine: widget.routine,
         initialValues: _logged,
+        drills: _drills,
         stepsDone: _done,
       ),
     ));
@@ -405,6 +414,7 @@ class _RoutineScreenState extends ConsumerState<RoutineScreen> {
           skill: widget.skill,
           routine: widget.routine,
           initialValues: _logged,
+        drills: _drills,
           stepsDone: _done,
         ),
       ));
@@ -452,6 +462,9 @@ class _RoutineScreenState extends ConsumerState<RoutineScreen> {
                   accent: _accent,
                   mode: StepMode.routine,
                   metrics: widget.skill.metrics,
+                  previous: ref.read(appProvider).requireValue.lastDrill(
+                      widget.skill.id,
+                      steps[_pos].title ?? widget.routine.title),
                   contextLabel: widget.routine.title,
                   onDone: _onDone,
                 ),
@@ -476,12 +489,16 @@ class LogEntryScreen extends ConsumerStatefulWidget {
   /// Set when coming from a guided routine, for the summary.
   final int? stepsDone;
 
+  /// Drills done in the guided routine, saved with the entry.
+  final List<DrillRecord> drills;
+
   const LogEntryScreen({
     super.key,
     required this.skill,
     this.routine,
     this.initialValues = const {},
     this.stepsDone,
+    this.drills = const [],
   });
 
   @override
@@ -547,6 +564,9 @@ class _LogEntryScreenState extends ConsumerState<LogEntryScreen> {
           note: _note.text,
           day: day,
         );
+    await ref
+        .read(appProvider.notifier)
+        .recordDrills(widget.drills, day: day);
     final after = ref.read(appProvider).requireValue;
     if (!mounted) return;
 

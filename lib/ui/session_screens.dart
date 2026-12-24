@@ -29,6 +29,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   final _mistakes = <int>{};
   final _results = <int, Rating>{};
   final _logged = <String, double>{};
+  final _drills = <DrillRecord>[];
   int _quizzes = 0, _firstTry = 0;
   bool _saving = false;
 
@@ -53,6 +54,13 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       if (o.logged != null && step is DrillStep && step.logMetric != null) {
         _logged[step.logMetric!] = o.logged!;
       }
+      if (o.record(step,
+              skillId: widget.skill.id,
+              name: step.title ?? widget.lesson.title,
+              day: ref.read(todayProvider))
+          case final d?) {
+        _drills.add(d);
+      }
       _finished.add(idx);
     }
 
@@ -67,6 +75,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     final today = ref.read(todayProvider);
     final xp = await notifier.completeLesson(widget.skill, widget.lesson,
         results: _results, perfect: _mistakes.isEmpty);
+    await notifier.recordDrills(_drills);
     if (_logged.isNotEmpty) {
       await notifier.addLog(
           skillId: widget.skill.id,
@@ -153,6 +162,10 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                         step: widget.lesson.steps[_queue[_pos]],
                         accent: _accent,
                         metrics: widget.skill.metrics,
+                        previous: ref.read(appProvider).requireValue.lastDrill(
+                            widget.skill.id,
+                            widget.lesson.steps[_queue[_pos]].title ??
+                                widget.lesson.title),
                         onDone: _onDone,
                       ),
                     ),
@@ -219,6 +232,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   int _pos = 0;
   final _results = <String, Rating>{};
   final _logged = <PracticeItem, double>{};
+  final _drills = <DrillRecord>[];
   int _correct = 0, _quizzes = 0;
   bool _saving = false;
 
@@ -234,6 +248,13 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       _results[item.key] = o.rating!;
     }
     if (o.logged != null) _logged[item] = o.logged!;
+    if (o.record(item.step,
+            skillId: item.skill.id,
+            name: item.step.title ?? item.lesson.title,
+            day: ref.read(todayProvider))
+        case final d?) {
+      _drills.add(d);
+    }
     if (_pos + 1 < widget.items.length) {
       setState(() => _pos++);
       return;
@@ -247,6 +268,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     final today = ref.read(todayProvider);
     final notifier = ref.read(appProvider.notifier);
     final xp = await notifier.recordPractice(_results);
+    await notifier.recordDrills(_drills);
     for (final e in _logged.entries) {
       final step = e.key.step as DrillStep;
       await notifier.addLog(
@@ -302,6 +324,8 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                       accent: skillColor(item.skill.color),
                       mode: StepMode.practice,
                       metrics: item.skill.metrics,
+                      previous: ref.read(appProvider).requireValue.lastDrill(
+                          item.skill.id, item.step.title ?? item.lesson.title),
                       contextLabel:
                           '${item.skill.name} · ${item.lesson.title}',
                       onDone: _onDone,

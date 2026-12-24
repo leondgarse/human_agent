@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/skill.dart';
 import '../state/app_state.dart';
 import '../state/progress.dart';
+import 'drill_history.dart';
 import 'routines.dart';
 import 'shell.dart';
 import 'theme.dart';
@@ -151,7 +152,7 @@ class _LogTabState extends ConsumerState<LogTab> {
                 ),
               ),
             for (final m in tracked) ...[
-              _MetricCard(
+              MetricCard(
                 metric: m,
                 points: [
                   for (final e in entries.reversed)
@@ -162,6 +163,7 @@ class _LogTabState extends ConsumerState<LogTab> {
               ),
               const SizedBox(height: 12),
             ],
+            DrillList(key: ValueKey(skill.id), skill: skill),
             if (entries.isNotEmpty) ...[
               const SizedBox(height: 10),
               const Text(
@@ -233,7 +235,8 @@ class _Tile extends StatelessWidget {
 
 // ── Metric trend ─────────────────────────────────────────────────────────────
 
-class _MetricCard extends StatelessWidget {
+/// Latest value, change and trend of one metric.
+class MetricCard extends StatelessWidget {
   final Metric metric;
 
   /// (day, value), oldest first.
@@ -241,7 +244,8 @@ class _MetricCard extends StatelessWidget {
   final double? best;
   final Color color;
 
-  const _MetricCard({
+  const MetricCard({
+    super.key,
     required this.metric,
     required this.points,
     required this.best,

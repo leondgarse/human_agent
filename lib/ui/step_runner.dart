@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../models/skill.dart';
 import '../state/progress.dart';
+import 'drill_history.dart';
 import 'media.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -23,12 +24,38 @@ class StepOutcome {
   /// Value the learner recorded for the drill's `log` metric.
   final double? logged;
 
+  /// Reps and seconds counted by the drill tracker, if it was used.
+  final int? reps;
+  final int? seconds;
+  final String? note;
+
   const StepOutcome({
     this.correct,
     this.rating,
     this.deferred = false,
     this.logged,
+    this.reps,
+    this.seconds,
+    this.note,
   });
+
+  /// The practice history entry for [step], or null if it isn't a drill or
+  /// wasn't done.
+  DrillRecord? record(SkillStep step,
+      {required String skillId, required String name, required String day}) {
+    if (step is! DrillStep || deferred) return null;
+    return DrillRecord(
+      skillId: skillId,
+      drill: name,
+      day: day,
+      rating: rating,
+      reps: reps,
+      seconds: seconds,
+      metricId: logged == null ? null : step.logMetric,
+      value: logged,
+      note: note,
+    );
+  }
 }
 
 /// Where a step is being run.
@@ -54,6 +81,9 @@ class StepRunner extends StatelessWidget {
   /// The skill's metrics, to resolve a drill's `log` option.
   final List<Metric> metrics;
 
+  /// The last time this drill was done, shown as a reference.
+  final DrillRecord? previous;
+
   /// Optional line above the step header, e.g. the lesson name in practice.
   final String? contextLabel;
 
@@ -64,6 +94,7 @@ class StepRunner extends StatelessWidget {
     required this.onDone,
     this.mode = StepMode.lesson,
     this.metrics = const [],
+    this.previous,
     this.contextLabel,
   });
 
@@ -95,6 +126,7 @@ class StepRunner extends StatelessWidget {
         onDone: onDone,
         mode: mode,
         metric: metric,
+        previous: previous,
         contextLabel: contextLabel,
       ),
     };
@@ -472,6 +504,7 @@ class _DrillView extends StatefulWidget {
   final ValueChanged<StepOutcome> onDone;
   final StepMode mode;
   final Metric? metric;
+  final DrillRecord? previous;
   final String? contextLabel;
 
   const _DrillView({
@@ -480,6 +513,7 @@ class _DrillView extends StatefulWidget {
     required this.onDone,
     required this.mode,
     this.metric,
+    this.previous,
     this.contextLabel,
   });
 
@@ -490,10 +524,14 @@ class _DrillView extends StatefulWidget {
 class _DrillViewState extends State<_DrillView> {
   bool _rating = false;
   final _value = TextEditingController();
+  final _note = TextEditingController();
+  bool _noting = false;
+  int _reps = 0, _seconds = 0;
 
   @override
   void dispose() {
     _value.dispose();
+    _note.dispose();
     super.dispose();
   }
 
@@ -501,8 +539,13 @@ class _DrillViewState extends State<_DrillView> {
       ? null
       : parseMetricInput(widget.metric!, _value.text);
 
-  void _finish(Rating? r) =>
-      widget.onDone(StepOutcome(rating: r, logged: _logged));
+  void _finish(Rating? r) => widget.onDone(StepOutcome(
+    rating: r,
+    logged: _logged,
+    reps: _reps > 0 ? _reps : null,
+    seconds: _seconds > 0 ? _seconds : null,
+    note: _note.text.trim().isEmpty ? null : _note.text.trim(),
+  ));
 
   @override
   Widget build(BuildContext context) {
@@ -538,7 +581,21 @@ class _DrillViewState extends State<_DrillView> {
           VideoList(videos: s.videos, accent: widget.accent),
           if (s.body.isNotEmpty) LessonMarkdown(s.body),
           const SizedBox(height: 24),
-          DrillTracker(step: s, accent: widget.accent),
+          if (widget.previous case final p?) ...[
+            Text(
+              'Last time: ${drillSummary(p, widget.metric)}',
+              style: const TextStyle(color: C.inkSoft, height: 1.4),
+            ),
+            const SizedBox(height: 12),
+          ],
+          DrillTracker(
+            step: s,
+            accent: widget.accent,
+            onCount: (reps, seconds) {
+              _reps = reps;
+              _seconds = seconds;
+            },
+          ),
           if (widget.metric != null) ...[
             const SizedBox(height: 20),
             Row(
@@ -566,6 +623,24 @@ class _DrillViewState extends State<_DrillView> {
               accent: widget.accent,
             ),
           ],
+          const SizedBox(height: 8),
+          if (_noting)
+            TextField(
+              controller: _note,
+              autofocus: true,
+              minLines: 1,
+              maxLines: 4,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                hintText: 'What did you notice?',
+              ),
+            )
+          else
+            TextButton.icon(
+              onPressed: () => setState(() => _noting = true),
+              icon: const Icon(Icons.edit_note_rounded),
+              label: const Text('Add a note'),
+            ),
         ],
       ),
       bottom: _rating
@@ -641,7 +716,15 @@ class DrillTracker extends StatefulWidget {
   final DrillStep step;
   final Color accent;
 
-  const DrillTracker({super.key, required this.step, required this.accent});
+  /// Called with the total reps and seconds done so far, over all sets.
+  final void Function(int reps, int seconds)? onCount;
+
+  const DrillTracker({
+    super.key,
+    required this.step,
+    required this.accent,
+    this.onCount,
+  });
 
   @override
   State<DrillTracker> createState() => _DrillTrackerState();
@@ -653,6 +736,19 @@ class _DrillTrackerState extends State<DrillTracker> {
   int _reps = 0;
   late int _remaining = widget.step.time?.inSeconds ?? 0;
   Timer? _timer;
+  int _totalReps = 0, _totalSeconds = 0;
+
+  void _count({int reps = 0, int seconds = 0}) {
+    _totalReps += reps;
+    _totalSeconds += seconds;
+    widget.onCount?.call(_totalReps, _totalSeconds);
+  }
+
+  /// Ends a set early. The reps count as done; time only as long as it ran.
+  void _finishSet() {
+    if (widget.step.time == null) _count(reps: widget.step.reps! - _reps);
+    _completeSet();
+  }
 
   bool get _allDone => _set >= _sets;
 
@@ -683,6 +779,7 @@ class _DrillTrackerState extends State<DrillTracker> {
     }
     setState(() {
       _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+        _count(seconds: 1);
         if (_remaining <= 1) {
           _completeSet();
         } else {
@@ -695,6 +792,7 @@ class _DrillTrackerState extends State<DrillTracker> {
   void _tapRep() {
     HapticFeedback.selectionClick();
     final target = widget.step.reps!;
+    _count(reps: 1);
     if (_reps + 1 >= target) {
       _completeSet();
     } else {
@@ -756,6 +854,8 @@ class _DrillTrackerState extends State<DrillTracker> {
       padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
       child: Column(
         children: [
+          // Makes the card as wide as the screen's other cards.
+          const SizedBox(width: double.infinity),
           center,
           if (_sets > 1) ...[
             const SizedBox(height: 18),
@@ -785,7 +885,7 @@ class _DrillTrackerState extends State<DrillTracker> {
           ],
           if (!_allDone && (s.time != null || s.reps != null) && _sets > 1)
             TextButton(
-              onPressed: _completeSet,
+              onPressed: _finishSet,
               child: const Text('Finish this set'),
             ),
         ],

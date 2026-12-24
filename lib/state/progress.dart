@@ -77,6 +77,95 @@ class LogEntry {
       );
 }
 
+/// One time a drill was done, in a lesson, a review or a routine.
+class DrillRecord {
+  /// Unique id; empty until saved.
+  final String id;
+  final String skillId;
+
+  /// The drill's title. Drills with the same title in a skill share a history,
+  /// so "Push and glide" is one drill whether it's in a lesson or a routine.
+  final String drill;
+
+  /// yyyy-mm-dd
+  final String day;
+
+  /// Null in routines, which don't ask.
+  final Rating? rating;
+
+  /// Counted with the tracker; null if it wasn't used.
+  final int? reps;
+  final int? seconds;
+
+  /// The number the drill asked for, with its metric id.
+  final String? metricId;
+  final double? value;
+  final String? note;
+
+  const DrillRecord({
+    this.id = '',
+    required this.skillId,
+    required this.drill,
+    required this.day,
+    this.rating,
+    this.reps,
+    this.seconds,
+    this.metricId,
+    this.value,
+    this.note,
+  });
+
+  DrillRecord saved(String id, {String? day}) => DrillRecord(
+        id: id,
+        skillId: skillId,
+        drill: drill,
+        day: day ?? this.day,
+        rating: rating,
+        reps: reps,
+        seconds: seconds,
+        metricId: metricId,
+        value: value,
+        note: note,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'skill': skillId,
+        'drill': drill,
+        'day': day,
+        if (rating != null) 'rating': rating!.name,
+        if (reps != null) 'reps': reps,
+        if (seconds != null) 'seconds': seconds,
+        if (value != null) ...{'metric': metricId, 'value': value},
+        if (note != null) 'note': note,
+      };
+
+  factory DrillRecord.fromJson(Map<String, dynamic> j) => DrillRecord(
+        id: j['id'] as String,
+        skillId: j['skill'] as String,
+        drill: j['drill'] as String,
+        day: j['day'] as String,
+        rating: j['rating'] == null
+            ? null
+            : Rating.values.byName(j['rating'] as String),
+        reps: j['reps'] as int?,
+        seconds: j['seconds'] as int?,
+        metricId: j['metric'] as String?,
+        value: (j['value'] as num?)?.toDouble(),
+        note: j['note'] as String?,
+      );
+}
+
+/// [drills] by day, in the order they were done within a day.
+List<DrillRecord> sortedDrills(Iterable<DrillRecord> drills) {
+  final all = drills.indexed.toList()
+    ..sort((a, b) {
+      final c = a.$2.day.compareTo(b.$2.day);
+      return c != 0 ? c : a.$1.compareTo(b.$1);
+    });
+  return [for (final (_, d) in all) d];
+}
+
 class ReviewState {
   final int box;
 
@@ -138,6 +227,9 @@ class AppData {
   /// Training log, oldest first.
   final List<LogEntry> logs;
 
+  /// Every drill done, oldest first.
+  final List<DrillRecord> drills;
+
   const AppData({
     this.installed = const {},
     this.currentSkillId,
@@ -148,6 +240,7 @@ class AppData {
     this.dailyGoal = 20,
     this.reminderMinutes,
     this.logs = const [],
+    this.drills = const [],
   });
 
   AppData copyWith({
@@ -162,6 +255,7 @@ class AppData {
     int? reminderMinutes,
     bool clearReminder = false,
     List<LogEntry>? logs,
+    List<DrillRecord>? drills,
   }) =>
       AppData(
         installed: installed ?? this.installed,
@@ -175,6 +269,7 @@ class AppData {
         reminderMinutes:
             clearReminder ? null : reminderMinutes ?? this.reminderMinutes,
         logs: logs ?? this.logs,
+        drills: drills ?? this.drills,
       );
 
   // ── Queries ────────────────────────────────────────────────────────────────
@@ -234,6 +329,20 @@ class AppData {
       prev = d;
     }
     return best;
+  }
+
+  // ── Drill history ──────────────────────────────────────────────────────────
+
+  /// The history of one drill, oldest first.
+  List<DrillRecord> drillHistory(String skillId, String drill) => drills
+      .where((d) => d.skillId == skillId && d.drill == drill)
+      .toList();
+
+  DrillRecord? lastDrill(String skillId, String drill) {
+    for (final d in drills.reversed) {
+      if (d.skillId == skillId && d.drill == drill) return d;
+    }
+    return null;
   }
 
   // ── Routines and log ───────────────────────────────────────────────────────
@@ -305,6 +414,7 @@ class AppData {
         'goal': dailyGoal,
         if (reminderMinutes != null) 'reminder': reminderMinutes,
         'logs': [for (final e in logs) e.toJson()],
+        if (drills.isNotEmpty) 'drills': [for (final d in drills) d.toJson()],
       });
 
   factory AppData.fromJsonString(String s) {
@@ -331,6 +441,10 @@ class AppData {
       logs: [
         for (final e in (j['logs'] as List? ?? const []))
           LogEntry.fromJson(Map<String, dynamic>.from(e as Map)),
+      ],
+      drills: [
+        for (final e in (j['drills'] as List? ?? const []))
+          DrillRecord.fromJson(Map<String, dynamic>.from(e as Map)),
       ],
     );
   }

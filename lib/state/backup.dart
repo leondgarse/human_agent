@@ -61,8 +61,9 @@ Backup decodeBackup(String text) {
   if (!_isValid(data)) throw damaged;
   final at = root['exportedAt'];
   return Backup(
-    // The log is kept oldest first.
+    // The log and the drill history are kept oldest first.
     data.copyWith(
+        drills: sortedDrills(data.drills),
         logs: [...data.logs]..sort((a, b) {
             final c = a.day.compareTo(b.day);
             return c != 0 ? c : a.id.compareTo(b.id);
@@ -84,7 +85,12 @@ bool _isValid(AppData d) =>
         r.box < reviewIntervals.length &&
         r.reps >= 0) &&
     d.logs.every(
-        (e) => _isDay(e.day) && e.values.values.every((v) => v.isFinite));
+        (e) => _isDay(e.day) && e.values.values.every((v) => v.isFinite)) &&
+    d.drills.every((e) =>
+        _isDay(e.day) &&
+        (e.reps ?? 0) >= 0 &&
+        (e.seconds ?? 0) >= 0 &&
+        (e.value ?? 0).isFinite);
 
 /// A real date in the form yyyy-mm-dd.
 bool _isDay(String s) {

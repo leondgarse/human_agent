@@ -38,6 +38,9 @@ Phone-first; desktop/web render a 520 px column. See README.md for the overview 
   `readAiCourse` for the pasted answer (no network calls). AI courses get an id ending in
   `_mine`, so registry updates never overwrite them. When the skill format changes, update
   its `_formatRules`. UI: `lib/ui/ai_course_screen.dart`; saving: `installAiCourse`.
+- Practice history: every drill done adds a `DrillRecord` (`AppData.drills`, keyed by skill
+  and drill *title*, so renaming a drill starts a new history). Reps and seconds come from
+  `DrillTracker`. UI: `lib/ui/drill_history.dart`.
 - Reminders: `lib/state/reminders.dart` plans 14 days of notifications (pure),
   `lib/services/notifications.dart` wraps the plugin (`notificationsProvider`, override in
   tests), `lib/ui/reminder_sync.dart` reschedules on every change and on resume.
