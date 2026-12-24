@@ -8,7 +8,7 @@
 PRODUCT_NAME = human_agent_protocol
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.example.humanAgentProtocol
+PRODUCT_BUNDLE_IDENTIFIER = io.github.leondgarse.humanskills
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2026 com.example. All rights reserved.

@@ -1,4 +1,4 @@
-package com.example.human_agent_protocol
+package io.github.leondgarse.humanskills
 
 import io.flutter.embedding.android.FlutterActivity
 
