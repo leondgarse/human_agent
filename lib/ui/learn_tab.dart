@@ -7,7 +7,9 @@ import '../models/skill.dart';
 import '../services/catalog.dart';
 import '../state/app_state.dart';
 import '../state/progress.dart';
+import 'ai_course_screen.dart';
 import 'landscape.dart';
+import 'level_sheet.dart';
 import 'session_screens.dart';
 import 'shell.dart';
 import 'theme.dart';
@@ -25,7 +27,7 @@ class LearnTab extends ConsumerWidget {
     if (skill == null) return const _Onboarding();
 
     final next = data.nextLesson(skill);
-    final done = data.lessonsDone(skill);
+    final done = data.lessonsPassed(skill);
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -44,6 +46,10 @@ class LearnTab extends ConsumerWidget {
                       _NextLesson(skill: skill, lesson: next, done: done)
                     else
                       _SkillDone(skill: skill),
+                    if (done == 0) ...[
+                      const SizedBox(height: 10),
+                      _LevelBanner(skill: skill),
+                    ],
                     const SizedBox(height: 16),
                     _DailyGoalCard(data: data, today: today),
                     if (skill.routines.isNotEmpty) ...[
@@ -51,9 +57,23 @@ class LearnTab extends ConsumerWidget {
                       _PlanBanner(skill: skill, data: data, today: today),
                     ],
                     const SizedBox(height: 26),
-                    Text(
-                      'Course outline',
-                      style: Theme.of(context).textTheme.titleLarge,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Course outline',
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => showLevelSheet(context, skill),
+                          child: const Text('My level'),
+                        ),
+                        TextButton(
+                          onPressed: () => openAiCourse(context, adapt: skill),
+                          child: const Text('Adapt'),
+                        ),
+                      ],
                     ),
                     for (final (index, unit) in skill.units.indexed)
                       _Unit(
@@ -72,6 +92,32 @@ class LearnTab extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Offers people who aren't beginners a later starting point.
+class _LevelBanner extends StatelessWidget {
+  final Skill skill;
+
+  const _LevelBanner({required this.skill});
+
+  @override
+  Widget build(BuildContext context) => Panel(
+    padding: const EdgeInsets.all(14),
+    onTap: () => showLevelSheet(context, skill),
+    child: const Row(
+      children: [
+        Icon(Icons.fast_forward_rounded, color: C.primary),
+        SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            'Know the basics already? Start at your level',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+        Icon(Icons.chevron_right_rounded, color: C.inkSoft),
+      ],
+    ),
+  );
 }
 
 /// Shown when the catalog (bundled or GitHub) has a newer version of [skill].
@@ -366,7 +412,7 @@ class _DailyGoalCard extends StatelessWidget {
   }
 }
 
-enum _NodeState { done, current, locked }
+enum _NodeState { done, known, current, locked }
 
 void _showLesson(
   BuildContext context,
@@ -504,7 +550,7 @@ class _Unit extends StatelessWidget {
   Widget build(BuildContext context) {
     final current = next?.unitIndex == index;
     final count = unit.lessons
-        .where((l) => data.isLessonDone(skill.id, l.id))
+        .where((l) => data.isLessonPassed(skill.id, l.id))
         .length;
     return Padding(
       padding: const EdgeInsets.only(top: 12),
@@ -557,6 +603,8 @@ class _Unit extends StatelessWidget {
   Widget _lessonRow(BuildContext context, Lesson lesson) {
     final state = data.isLessonDone(skill.id, lesson.id)
         ? _NodeState.done
+        : data.isLessonKnown(skill.id, lesson.id)
+        ? _NodeState.known
         : next?.id == lesson.id
         ? _NodeState.current
         : _NodeState.locked;
@@ -567,6 +615,7 @@ class _Unit extends StatelessWidget {
         C.primary,
       ),
       _NodeState.done => (Icons.check_circle_rounded, 'Replay', C.good),
+      _NodeState.known => (Icons.check_circle_outline_rounded, 'Known', C.good),
       _NodeState.locked => (Icons.lock_outline_rounded, 'Locked', C.inkSoft),
     };
     return ListTile(
@@ -584,7 +633,7 @@ class _Unit extends StatelessWidget {
   }
 }
 
-class _LessonSheet extends StatelessWidget {
+class _LessonSheet extends ConsumerWidget {
   final Skill skill;
   final Lesson lesson;
   final _NodeState state;
@@ -596,7 +645,8 @@ class _LessonSheet extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notifier = ref.read(appProvider.notifier);
     final color = skillColor(skill.color);
     final counts = <StepKind, int>{};
     for (final s in lesson.steps) {
@@ -638,12 +688,27 @@ class _LessonSheet extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 22),
-            if (state == _NodeState.locked)
+            if (state == _NodeState.locked) ...[
               const Text(
-                'Finish the lessons before this one to unlock it.',
+                'Finish the lessons before this one to unlock it, or start '
+                'here if you already know them.',
                 style: TextStyle(color: C.inkSoft, fontSize: 16),
-              )
-            else
+              ),
+              const SizedBox(height: 16),
+              ChunkyButton(
+                label: 'Start from here',
+                color: color,
+                onPressed: () {
+                  notifier.setKnown(
+                    skill.id,
+                    add: skill.lessons
+                        .takeWhile((l) => l.id != lesson.id)
+                        .map((l) => l.id),
+                  );
+                  Navigator.pop(context);
+                },
+              ),
+            ] else
               ChunkyButton(
                 label: state == _NodeState.done
                     ? 'Practice again  +${xpPerLesson ~/ 2} XP'
@@ -660,6 +725,24 @@ class _LessonSheet extends StatelessWidget {
                   );
                 },
               ),
+            if (state != _NodeState.done) ...[
+              const SizedBox(height: 8),
+              Center(
+                child: TextButton(
+                  onPressed: () {
+                    state == _NodeState.known
+                        ? notifier.setKnown(skill.id, remove: [lesson.id])
+                        : notifier.setKnown(skill.id, add: [lesson.id]);
+                    Navigator.pop(context);
+                  },
+                  child: Text(
+                    state == _NodeState.known
+                        ? 'I don’t know this yet'
+                        : 'I already know this',
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -807,7 +890,7 @@ class _SkillSwitcher extends ConsumerWidget {
                           ),
                           const SizedBox(height: 6),
                           ProgressPill(
-                            value: data.lessonsDone(s) / s.lessons.length,
+                            value: data.lessonsPassed(s) / s.lessons.length,
                             color: skillColor(s.color),
                             height: 10,
                           ),
@@ -816,7 +899,7 @@ class _SkillSwitcher extends ConsumerWidget {
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      '${data.lessonsDone(s)}/${s.lessons.length}',
+                      '${data.lessonsPassed(s)}/${s.lessons.length}',
                       style: const TextStyle(
                         color: C.inkSoft,
                         fontWeight: FontWeight.w700,

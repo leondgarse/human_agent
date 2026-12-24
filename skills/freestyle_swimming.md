@@ -2,7 +2,7 @@
 id: freestyle_swimming
 name: Freestyle Swimming
 description: From breathing out underwater to 400 m of relaxed front crawl, with video for every step and a training log.
-version: 2
+version: 3
 author: leondgarse
 icon: 🏊
 color: "#0EA5E9"
@@ -30,8 +30,10 @@ How this course works:
   reading anywhere; mark pool drills **Later** and they wait in *Today* until you are in
   the water.
 - **Routines** are your training plan: a short dryland routine every day, two technique
-  sessions a week and, once you can breathe to the side, an endurance swim and a weekly
-  100 m check.
+  sessions a week and, once you can swim full lengths, an endurance swim. A weekly 100 m
+  check follows later.
+- **Not a beginner?** Tick what you can do under **My level**. If you already swim lengths,
+  *Find your weak spot* tells you which lessons to go back to.
 - **Log** keeps your numbers (distance, longest non-stop swim, strokes per length, 100 m
   time) so you can see yourself improve.
 
@@ -43,6 +45,8 @@ enduranceID, SwimLifeGuru, Skills N' Talents, MJ swim and Lswim; the written gui
 also draws on the U.S. Masters Swimming freestyle guides.
 
 ## Water comfort
+
+Check: I can glide off the wall lying flat, breathing out underwater.
 
 Relax with your face in the water. Tension and held breath are what make beginners sink.
 
@@ -142,6 +146,8 @@ kickboard. One width per rep.
 
 ## Kick and rotate
 
+Check: I can kick a full length face down and roll evenly onto both sides.
+
 The legs are for balance more than speed. Rotation is where the power comes from.
 
 ### Flutter kick
@@ -209,6 +215,8 @@ staying narrow. Use fins if you are struggling to move.
 
 ## Breathing to the side
 
+Check: I can kick on my side and roll to breathe, one goggle still in the water.
+
 Breathing is what usually breaks a stroke. Make it fast, low, and part of the roll.
 
 ### Side breathing
@@ -239,49 +247,22 @@ While you take a breath, what does your front (extended) arm do?
 - [ ] Starts pulling straight away
 > Using the front arm as a prop drops the elbow and wastes the first part of the stroke.
 
-#### Drill: 12 kicks + 3 strokes {reps: 4}
-On your side, face down: 12 kicks, then take a breath to the side, turn your face back
-down and take 3 strokes to roll onto the other side. Repeat down the pool. Fins make it
-easier. Get the timing right: breathe, close the breath, *then* rotate into the strokes.
+#### Drill: Side kick with a breath {reps: 4}
+Kick on your side, bottom arm stretched forward, top arm on your thigh, face down and
+breathing out. After about 6 kicks, **roll your head and body together** until your mouth
+clears the water, take one breath, and turn your face back down. Keep kicking all the way
+through. One length on each side, twice. Fins make it easier.
 
-▶ [3 strokes + 12 kicks drill](https://www.youtube.com/watch?v=Md8TCuojhO0&t=279s) {to: 5:20}
+▶ [Side kick with rotation](https://www.youtube.com/watch?v=qxtS-wSi6YQ&t=675s) {to: 11:58}
 
-#### Drill: Single-arm with a board {reps: 4}
-Hold a kickboard in one hand, other arm swimming. Breathe to the side of the working arm
-every 2 strokes, and **rotate the same amount** whether you breathe or not. Swap arms
-each length.
-
-▶ [单臂划手 (Chinese: single-arm with board)](https://www.youtube.com/watch?v=U6BOhpSKK8o&t=50s) {to: 2:15}
-
-### Breathing rhythm
-
-#### Learn
-How often to breathe is personal. **Get enough air first**: most swimmers breathe every
-2 strokes, some every 3. Breathing every single stroke is rarely needed and makes you
-unstable.
-
-Still, learn to breathe to **both sides**: if you only ever breathe one way, the stroke
-grows lopsided. Try 20–40% of a session on your weaker side, for example left on the way
-down and right on the way back.
-
-▶ [How often to breathe](https://www.youtube.com/watch?v=ignysw4pFO0&t=1744s) {to: 30:53}
-▶ [Breathing frequency](https://www.youtube.com/watch?v=Md8TCuojhO0&t=89s) {to: 1:58}
-
-#### Quiz
-You run out of breath half way down the pool. What should you try first?
-- [ ] Breathe less often to stay flatter
-- [x] Exhale steadily underwater and breathe every 2 strokes
-- [ ] Kick harder so you finish sooner
-> Breathlessness is usually stale air you never let out, plus too few breaths. Your legs use lots of oxygen, too.
-
-#### Drill: Breathing ladder {reps: 4}
-Swim lengths with a set pattern: every 2 strokes, then every 3, then 2 to your weaker
-side, then your choice. Rest as long as you need. Never push breath-holding: stop and
-breathe whenever you want to.
-
-▶ [Breath-control set (adapt it to your level)](https://www.youtube.com/watch?v=Md8TCuojhO0&t=472s) {to: 9:19}
+#### Drill: Breathe at the wall {reps: 10}
+Hold the wall or a kickboard with one hand, face in, humming out. Turn your head to the free
+side until one goggle is out, inhale, and turn back down. The arm on the wall stays long and
+still. Swap sides after 5.
 
 ## The arm stroke
+
+Check: My hands enter in line with my shoulders and I pull with a bent elbow.
 
 Entry, catch, pull, finish, recovery. Most of the propulsion is under the water.
 
@@ -369,9 +350,121 @@ forward into the entry in line with your shoulder.
 
 ▶ [Shark fin](https://www.youtube.com/watch?v=5l8EDj0JLCk&t=85s) {to: 2:00}
 
+## Your first lengths
+
+Check: I can swim 25 m without stopping, breathing to the side without lifting my head.
+
+Kick, roll, breath and arms, joined up one piece at a time.
+
+### First full length
+
+#### Learn
+You have every piece now, so this lesson only joins them. Add **one thing at a time**, and go
+back a step when it falls apart:
+
+1. Push off and glide, then kick.
+2. Add 3 strokes with your face down, no breath. Stop and stand.
+3. Add 6 strokes with **one** breath in the middle.
+4. Add strokes until you reach the other end.
+
+Go **slowly**. Most people run out of breath on their first lengths because they rush the arms
+and hold their breath, not because they are unfit. If you swallow water or feel rushed, stand
+up or hold the wall, and start again. Swim where you can stand until this feels easy.
+
+#### Quiz
+Your stroke falls apart half way down the pool. What should you do?
+- [ ] Speed up to reach the wall before you tire
+- [x] Stop, rest, and go again slowly with fewer pieces
+- [ ] Hold your breath so you can think about your arms
+> Repeating a rushed stroke teaches you the rushed stroke. Short and calm beats long and messy.
+
+#### Drill: 12 kicks + 3 strokes {reps: 4}
+On your side, face down: 12 kicks, then take a breath to the side, turn your face back
+down and take 3 strokes to roll onto the other side. Repeat down the pool. Fins make it
+easier. Get the timing right: breathe, close the breath, *then* rotate into the strokes.
+
+▶ [3 strokes + 12 kicks drill](https://www.youtube.com/watch?v=Md8TCuojhO0&t=279s) {to: 5:20}
+
+#### Drill: Single-arm with a board {reps: 4}
+Hold a kickboard in one hand, other arm swimming. Breathe to the side of the working arm
+every 2 strokes, and **rotate the same amount** whether you breathe or not. Swap arms
+each length.
+
+▶ [单臂划手 (Chinese: single-arm with board)](https://www.youtube.com/watch?v=U6BOhpSKK8o&t=50s) {to: 2:15}
+
+#### Drill: Add a few strokes {reps: 6, log: longest}
+Push off and swim 3 strokes, then 6, then as many as stay relaxed, breathing to your easier
+side. Rest until your breathing is calm each time. Record the furthest you got without
+stopping.
+
+### Breathing rhythm
+
+#### Learn
+How often to breathe is personal. **Get enough air first**: most swimmers breathe every
+2 strokes, some every 3. Breathing every single stroke is rarely needed and makes you
+unstable.
+
+Still, learn to breathe to **both sides**: if you only ever breathe one way, the stroke
+grows lopsided. Try 20–40% of a session on your weaker side, for example left on the way
+down and right on the way back.
+
+▶ [How often to breathe](https://www.youtube.com/watch?v=ignysw4pFO0&t=1744s) {to: 30:53}
+▶ [Breathing frequency](https://www.youtube.com/watch?v=Md8TCuojhO0&t=89s) {to: 1:58}
+
+#### Quiz
+You run out of breath half way down the pool. What should you try first?
+- [ ] Breathe less often to stay flatter
+- [x] Exhale steadily underwater and breathe every 2 strokes
+- [ ] Kick harder so you finish sooner
+> Breathlessness is usually stale air you never let out, plus too few breaths. Your legs use lots of oxygen, too.
+
+#### Drill: Breathing ladder {reps: 4}
+Swim lengths with a set pattern: every 2 strokes, then every 3, then 2 to your weaker
+side, then your choice. Rest as long as you need. Never push breath-holding: stop and
+breathe whenever you want to.
+
+▶ [Breath-control set (adapt it to your level)](https://www.youtube.com/watch?v=Md8TCuojhO0&t=472s) {to: 9:19}
+
 ## Putting it together
 
+Check: I can swim 400 m without stopping, at an easy, even pace.
+
 Timing, efficiency, and building up to a continuous swim.
+
+### Find your weak spot
+
+#### Learn: Look at yourself
+You can't feel most faults, so **get filmed**: one easy length from the side and one from the
+front, on a phone held at the poolside. Ask the pool first, and keep other swimmers out of the
+picture. No camera? Ask a friend to watch for one thing per length.
+
+Swim at your normal easy pace. You want to see your usual stroke, not your best one.
+
+#### Learn: What you see, and where to go
+Pick the **first** one in this list that fits. The ones higher up often cause the ones below.
+
+- **Out of breath after one length:** *Breathe out underwater*, then *Breathing rhythm*.
+- **Legs or hips sink:** *Float and glide* and *Head and body line*.
+- **Head lifts to breathe:** *Side breathing*.
+- **Flat on one side, or rolling right over:** *Rotate from the hips*.
+- **Knees bend a lot, big splash:** *Flutter kick*.
+- **Snaking down the pool:** *Entry and reach* (hands crossing the middle).
+- **Arms spin but you hardly move:** *Catch and pull*.
+- **A pause, then a rush:** *Timing: front quadrant*, the next lesson.
+
+#### Quiz
+On video your hips sink **and** your hand crosses the middle. What do you work on first?
+- [x] The sinking hips
+- [ ] The crossing hand
+- [ ] Both in the same length
+> Body position comes first. Many arm faults are the arms trying to save a body that isn't balanced.
+
+#### Drill: Film two lengths {reps: 2}
+One from the side, one from the front. Write down **one** thing to fix.
+
+#### Drill: Fix one thing {reps: 4}
+Open the lesson for your fault and pick one of its drills. Swim one length of the drill, then
+one easy length thinking only about that. Film again in two weeks.
 
 ### Timing: front quadrant
 
@@ -453,6 +546,8 @@ You want to swim 400 m without stopping. Which plan works best?
 > Even pacing and gradual build-up beat all-out attempts, and good technique makes the distance easier.
 
 ## Getting faster
+
+Check: I can change speed on purpose and keep my stroke long.
 
 Optional, once you can swim a few hundred metres comfortably.
 
@@ -551,14 +646,15 @@ Once you swim full stroke: 4 × 25 m easy, counting strokes. Record a typical le
 #### Drill: Cool down {time: 3m}
 Slow, relaxed swimming or floating on your back. Long exhales.
 
-### Pool session: endurance {every: week, after: side-breathing, log: distance time longest effort}
+### Pool session: endurance {every: week, after: breathing-rhythm, log: distance time longest effort}
 Build your continuous distance towards 400 m. Easy, even pace throughout.
 
 #### Drill: Warm up {time: 5m}
 Easy swimming, breathing every 2 or 3 strokes, plus a few streamline push-offs.
 
-#### Drill: 4 × 50 m steady {reps: 4}
-Rest 30 s between. Count strokes on the second length of each and keep it even.
+#### Drill: Steady repeats {reps: 4}
+4 × 25 m, resting 30 s between. When all four feel easy, make them 4 × 50 m. Keep the second
+half as relaxed as the first.
 
 #### Drill: Longest swim {reps: 1, log: longest}
 Swim as far as you can **without stopping**, at a pace you could hold all day. Stop
@@ -569,7 +665,7 @@ before your technique falls apart. Next week, try for one more length.
 #### Drill: Cool down {time: 3m}
 Easy backstroke or slow freestyle.
 
-### Weekly check: 100 m test {every: week, after: count-your-strokes, log: t100 strokes}
+### Weekly check: 100 m test {every: week, after: swim-further, log: t100 strokes}
 One honest measurement a week shows real progress. Warm up well first.
 
 #### Drill: Warm up {time: 5m}

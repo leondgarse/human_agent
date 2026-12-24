@@ -33,10 +33,10 @@
         "water",
         "fitness"
       ],
-      "version": 2,
-      "lessons": 15,
-      "drills": 21,
-      "videos": 52,
+      "version": 3,
+      "lessons": 17,
+      "drills": 26,
+      "videos": 53,
       "routines": 4
     },
     {
@@ -52,15 +52,16 @@
         "music",
         "guitar"
       ],
-      "version": 1,
-      "lessons": 8,
-      "drills": 9
+      "version": 2,
+      "lessons": 9,
+      "drills": 10,
+      "routines": 2
     },
     {
       "id": "gym_fundamentals",
       "file": "gym_fundamentals.md",
       "name": "Gym Fundamentals",
-      "description": "Warm up, train your core and build cardio fitness with three sessions a week.",
+      "description": "Learn the basic lifts, add weight safely and build cardio fitness with three sessions a week.",
       "icon": "🏋️",
       "color": "#DC2626",
       "level": "beginner",
@@ -69,9 +70,10 @@
         "fitness",
         "strength"
       ],
-      "version": 1,
-      "lessons": 3,
-      "drills": 6
+      "version": 2,
+      "lessons": 6,
+      "drills": 11,
+      "routines": 2
     },
     {
       "id": "latte_art",
@@ -87,7 +89,7 @@
         "food",
         "hobby"
       ],
-      "version": 1,
+      "version": 2,
       "lessons": 12,
       "drills": 9,
       "videos": 32,
@@ -106,9 +108,10 @@
         "habits",
         "health"
       ],
-      "version": 1,
-      "lessons": 3,
-      "drills": 6
+      "version": 2,
+      "lessons": 4,
+      "drills": 7,
+      "routines": 2
     },
     {
       "id": "work_life_balance",
@@ -124,9 +127,10 @@
         "productivity",
         "wellbeing"
       ],
-      "version": 1,
-      "lessons": 4,
-      "drills": 4
+      "version": 2,
+      "lessons": 5,
+      "drills": 5,
+      "routines": 3
     }
   ]
 }

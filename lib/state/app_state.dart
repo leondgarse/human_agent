@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/skill.dart';
+import '../services/ai_course.dart';
 import '../services/skill_parser.dart';
 import 'progress.dart';
 
@@ -52,6 +53,38 @@ class AppNotifier extends AsyncNotifier<AppData> {
     return skill;
   }
 
+  /// Installs a course made with AI and selects it. Progress on [original]
+  /// carries over for the lessons that stayed the same; changed ones start
+  /// fresh, also when the course replaces [original].
+  Future<void> installAiCourse(Skill course, {Skill? original}) async {
+    final same =
+        original == null ? <String>{} : unchangedLessons(original, course);
+    Map<String, Set<String>> carry(Map<String, Set<String>> all) {
+      final kept = {...?all[original?.id]}.intersection(same);
+      final next = {...all}..remove(course.id);
+      if (kept.isNotEmpty) next[course.id] = kept;
+      return next;
+    }
+
+    final reviews = {..._data.reviews}
+      ..removeWhere((k, _) => k.startsWith('${course.id}/'));
+    if (original != null) {
+      for (final l in course.lessons.where((l) => same.contains(l.id))) {
+        for (final st in l.practiceSteps) {
+          final r = _data.reviews[practiceKey(original.id, l.id, st.index)];
+          if (r != null) reviews[practiceKey(course.id, l.id, st.index)] = r;
+        }
+      }
+    }
+    await _save(_data.copyWith(
+      installed: {..._data.installed, course.id: course.source},
+      currentSkillId: course.id,
+      completedLessons: carry(_data.completedLessons),
+      knownLessons: carry(_data.knownLessons),
+      reviews: reviews,
+    ));
+  }
+
   Future<void> removeSkill(String id) async {
     final installed = Map<String, String>.from(_data.installed)..remove(id);
     final clear = _data.currentSkillId == id;
@@ -75,6 +108,21 @@ class AppNotifier extends AsyncNotifier<AppData> {
         currentSkillId: _data.currentSkillId,
         dailyGoal: _data.dailyGoal,
       ));
+
+  /// Marks lessons as already known, or takes the mark off.
+  Future<void> setKnown(String skillId,
+      {Iterable<String> add = const [], Iterable<String> remove = const []}) {
+    final ids = {...?_data.knownLessons[skillId]}
+      ..removeAll(remove)
+      ..addAll(add.where((id) => !_data.isLessonDone(skillId, id)));
+    final known = {..._data.knownLessons};
+    if (ids.isEmpty) {
+      known.remove(skillId);
+    } else {
+      known[skillId] = ids;
+    }
+    return _save(_data.copyWith(knownLessons: known));
+  }
 
   /// Marks a lesson complete and schedules its quizzes/drills.
   ///

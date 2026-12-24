@@ -9,6 +9,7 @@ import '../services/catalog.dart';
 import '../state/app_state.dart';
 import '../state/backup.dart';
 import '../state/progress.dart';
+import 'ai_course_screen.dart';
 import 'skill_editor.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -89,7 +90,7 @@ class ProfileTab extends ConsumerWidget {
             const SizedBox(height: 24),
             const _Heading('My skills'),
             for (final s in skills) ...[
-              _MySkillRow(skill: s, done: data.lessonsDone(s)),
+              _MySkillRow(skill: s, done: data.lessonsPassed(s)),
               const SizedBox(height: 10),
             ],
             const SizedBox(height: 6),
@@ -98,6 +99,13 @@ class ProfileTab extends ConsumerWidget {
               icon: Icons.edit_note_rounded,
               onPressed: () => Navigator.of(context).push(MaterialPageRoute(
                   builder: (_) => const SkillEditorScreen())),
+            ),
+            const SizedBox(height: 10),
+            ChunkyButton(
+              label: 'Create with AI',
+              icon: Icons.auto_awesome_rounded,
+              outlined: true,
+              onPressed: () => openAiCourse(context),
             ),
             const SizedBox(height: 10),
             const Text(
@@ -415,7 +423,7 @@ class _GoalOption extends StatelessWidget {
   }
 }
 
-enum _SkillAction { edit, share, copy, remove }
+enum _SkillAction { adapt, edit, share, copy, remove }
 
 class _MySkillRow extends ConsumerWidget {
   final Skill skill;
@@ -446,6 +454,11 @@ class _MySkillRow extends ConsumerWidget {
           onSelected: (a) => _act(context, ref, a),
           itemBuilder: (_) => const [
             PopupMenuItem(
+                value: _SkillAction.adapt,
+                child: ListTile(
+                    leading: Icon(Icons.auto_awesome_rounded),
+                    title: Text('Adapt with AI'))),
+            PopupMenuItem(
                 value: _SkillAction.edit,
                 child: ListTile(
                     leading: Icon(Icons.edit_rounded),
@@ -473,6 +486,8 @@ class _MySkillRow extends ConsumerWidget {
 
   Future<void> _act(BuildContext context, WidgetRef ref, _SkillAction a) async {
     switch (a) {
+      case _SkillAction.adapt:
+        openAiCourse(context, adapt: skill);
       case _SkillAction.edit:
         Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => SkillEditorScreen(initial: skill.source)));

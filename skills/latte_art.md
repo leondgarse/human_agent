@@ -2,7 +2,7 @@
 id: latte_art
 name: Latte Art
 description: Steam silky milk and pour a heart, rosetta, tulip and swan, with a video clip for every step.
-version: 1
+version: 2
 author: leondgarse
 icon: ☕
 color: "#92400E"
@@ -39,6 +39,8 @@ Videos: the European Coffee Trip latte art series, with baristas Alan and David 
 ("Bayista").
 
 ## Milk
+
+Check: I can steam glossy milk with no visible bubbles.
 
 Everything depends on shiny, glossy microfoam with no visible bubbles.
 
@@ -136,6 +138,8 @@ glossy? Adjust tip depth next time.
 
 ## The pour
 
+Check: I can mix an even brown base and pour close to the surface.
+
 Every design uses the same two phases: mix a base, then draw on it.
 
 ### Hold the cup and jug
@@ -208,6 +212,8 @@ You pour, but nothing white appears on the surface. What's the likely fix?
 > From high up the milk sinks below the crema. Close to the surface it floats and draws.
 
 ## Designs
+
+Check: I can pour a heart, a rosetta, a tulip and a swan.
 
 ### Heart
 
@@ -312,6 +318,8 @@ Go slowly on the neck: like drawing on paper, a slow line gives you time to corr
 Five swans. If the head fails, finish it with a toothpick: it still trains the earlier steps.
 
 ## Practise smarter
+
+Check: I practise with soapy water and review photos of my pours.
 
 ### Train without waste
 

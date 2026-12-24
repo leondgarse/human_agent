@@ -2,12 +2,16 @@
 id: guitar_basics
 name: Guitar Basics
 description: Learn four open chords, a strumming pattern and play your first song.
-version: 1
+version: 2
 author: leondgarse
 icon: 🎸
 color: "#F97316"
 level: beginner
 tags: [music, guitar]
+metrics:
+  - {id: changes, label: Chord changes in a minute, better: higher}
+  - {id: tempo, label: Tempo, unit: bpm, better: higher}
+  - {id: time, label: Practice time, type: duration}
 ---
 
 # Guitar Basics
@@ -18,6 +22,8 @@ gets you holding the guitar, tuning it, changing chords smoothly and strumming i
 Ten minutes a day beats an hour once a week: your fingers learn while you sleep.
 
 ## Getting started
+
+Check: I can name the six strings and tune them.
 
 ### Hold the guitar
 
@@ -67,6 +73,8 @@ check them all once more, because adjusting one string slightly changes the othe
 
 ## Your first chords
 
+Check: I can change between Em, C, G and D without stopping.
+
 ### Read a chord diagram
 
 #### Learn
@@ -108,7 +116,7 @@ G and high E strings ring.
 Form each chord, then pick every string one by one. Any buzzing or muted string?
 Adjust the finger arch or press closer to the fret. 5 reps per chord.
 
-#### Drill: One-minute changes: Em ↔ C {time: 1m}
+#### Drill: One-minute changes: Em ↔ C {time: 1m, log: changes}
 Switch between Em and C as many times as you can in one minute, strumming once
 per change. Count the changes and try to beat your number next time.
 
@@ -143,6 +151,8 @@ The hardest change for most beginners. Move all fingers together as one shape.
 
 ## Rhythm
 
+Check: I can strum D-DU-UDU in steady time.
+
 ### Steady down strums
 
 #### Learn
@@ -156,6 +166,29 @@ rather than stopping the rhythm.
 #### Drill: Four down strums per chord {sets: 4, reps: 4}
 Play G, Em, C, D with four down strums each, counting out loud. Repeat the cycle 4 times.
 Use a metronome app at 60 bpm if you have one.
+
+### Change chords in time
+
+#### Learn
+Until now you could take your time over a change. In a song you can't: the beat goes on. Two
+things make it work:
+
+- **Move early.** Leave the old chord on the last strum of the bar, not after it.
+- **Move together.** Let all fingers land at once. If they can't yet, land the finger on the
+  thickest string first, because your strum reaches it first.
+
+Pick a speed where you make **every** change. If you miss two in a row, slow down.
+
+#### Quiz
+You keep missing the change to C at 80 bpm. What helps most?
+- [ ] Keep going at 80 until it works
+- [x] Drop to a speed where you never miss, then build up
+- [ ] Stop the strumming hand while you find the chord
+> Your fingers learn what you repeat, so repeat it right. The strumming hand never stops.
+
+#### Drill: Two bars each {time: 2m, log: tempo}
+With a metronome, strum down on every beat: 8 beats of Em, 8 of C, and round again. Then try G
+and D. Record the fastest speed with no missed change.
 
 ### The "D-DU-UDU" pattern
 
@@ -182,6 +215,8 @@ Play D-DU-UDU on Em for two minutes without stopping. Slow is fine; steady is th
 
 ## Your first song
 
+Check: I can play a four-chord song from start to finish.
+
 ### Play a four-chord progression
 
 #### Learn
@@ -196,3 +231,32 @@ hand moving through every chord change.
 #### Drill: Play along with a song {reps: 1}
 Pick a song that uses G, Em, C and D, and play along with a recording from start
 to finish. Messy is fine; finishing is the goal.
+
+## Routines
+
+### Daily practice {every: day, after: e-minor-and-c, log: time changes}
+Ten minutes. Short and daily beats long and rare. Stop if a fingertip or your wrist hurts.
+
+#### Drill: Tune up {reps: 1}
+All six strings, every time.
+
+#### Drill: One-minute changes {time: 1m, log: changes}
+Your **hardest** pair of chords so far. Count only the clean changes.
+
+#### Drill: Newest thing {time: 4m}
+The drill from your latest lesson, slowly.
+
+#### Drill: Play for fun {time: 3m}
+Anything you like, mistakes included.
+
+### Song session {every: week, times: 2, after: play-a-four-chord-progression, log: time tempo}
+Twenty minutes on one real song.
+
+#### Drill: Slow run {reps: 2}
+The whole song at a speed where you make every change.
+
+#### Drill: Fix the worst bar {time: 5m}
+Find the change that trips you up and loop only that one.
+
+#### Drill: Play along {reps: 2, log: tempo}
+With the recording, start to finish without stopping.
