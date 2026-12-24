@@ -1,12 +1,8 @@
 # Human Skills: work board
 
-Features and release work for the app. 1.1.1 is on Google Play's internal testing track (2026-12-24).
+Features and release work for the app. 1.2.0 is on Google Play's internal testing track (2026-12-24).
 
 ## In progress
-
-- [~] **Export and import progress.** All progress as a JSON file, for backup and moving devices. (since 2026-12-24, Google Play app and package naming@Local)
-  - Why: progress lives only on the device; changing the app id already left old installs behind.
-  - Steps: `AppData.toJsonString` / `fromJsonString` exist; needs file save/pick, validation and a confirm before replacing.
 
 ## Next
 - [ ] **Reminders.** Local notification for the daily goal and due practice.
@@ -28,12 +24,15 @@ Features and release work for the app. 1.1.1 is on Google Play's internal testin
 
 ## Done
 
-- [x] **Fix the bundled courses.** Freestyle: full-length swims and the endurance routine come before the arm stroke; add "first full length" and "find your weak spot" lessons. Guitar, Gym, Morning Routine and Work-Life Balance need routines; Gym needs strength progression. — commit e3ed1f8, not released yet (2026-12-24)
-- [x] **Create a course with AI.** Same flow from a goal, level, time per week and equipment. — commit ca2373a, not released yet (2026-12-24)
-- [x] **Adapt a course with AI.** The app builds a prompt from the course and what the learner says is different; they paste it into any AI app and paste the result back. — commit ca2373a, not released yet (2026-12-24)
+- [x] **Export and import progress.** All progress as a JSON file, for backup and moving devices. — 1.2.0, commit 651b62c, tested on the owner's phone (2026-12-24)
+  - Why: progress lives only on the device; changing the app id already left old installs behind.
+  - Steps: `AppData.toJsonString` / `fromJsonString` exist; needs file save/pick, validation and a confirm before replacing.
+- [x] **Fix the bundled courses.** Freestyle: full-length swims and the endurance routine come before the arm stroke; add "first full length" and "find your weak spot" lessons. Guitar, Gym, Morning Routine and Work-Life Balance need routines; Gym needs strength progression. — commit e3ed1f8, released in 1.2.0 (2026-12-24)
+- [x] **Create a course with AI.** Same flow from a goal, level, time per week and equipment. — commit ca2373a, released in 1.2.0 (2026-12-24)
+- [x] **Adapt a course with AI.** The app builds a prompt from the course and what the learner says is different; they paste it into any AI app and paste the result back. — commit ca2373a, released in 1.2.0 (2026-12-24)
   - Why: same skill, different equipment or level, e.g. Latte Art with a handheld milk frother instead of a steam wand.
   - Steps: save as the learner's own copy (course updates must not overwrite it), keep lesson ids and progress, check and preview, "fix this" prompt on errors, no invented video links.
-- [x] **Start at your level.** A "can you do this?" check per unit picks the first lesson; "I already know this" on any lesson. — commit c24cfac, not released yet (2026-12-24)
+- [x] **Start at your level.** A "can you do this?" check per unit picks the first lesson; "I already know this" on any lesson. — commit c24cfac, released in 1.2.0 (2026-12-24)
   - Why: lessons unlock strictly in order, so someone with basics must click through all of them.
   - Known lessons unlock what follows, earn no XP and stay out of the practice deck.
 
