@@ -70,7 +70,7 @@ One ball, slow and even.
 const _teachingRules = '''
 How to teach:
 - Go in a logical order. Never ask for something that hasn't been taught yet.
-- One idea per lesson, 3 to 6 short steps, with a drill in most lessons.
+- In lessons you write: one idea each, 3 to 6 short steps, usually with a drill.
 - Be concrete: numbers, what it should feel, look or sound like, and how to fix the common mistakes.
 - Include safety notes where someone could get hurt.
 ''';
@@ -88,7 +88,10 @@ String adaptPrompt(Skill skill, String request, {String? progress}) => [
       _section('How to adapt it', '''
 - Change every lesson, quiz, drill, routine, metric and unit check that doesn't fit this learner. Take out what they can't use and add what they need instead.
 - If part of the course can't be done their way, say so honestly in the course and teach the closest thing that works.
-- Copy lessons that already fit word for word, with the same title and any `{id: …}`. Their progress is kept only for lessons that stay the same.
+- Copy lessons that already fit word for word, with the same title and any `{id: …}`. Their progress is kept only for lessons that stay the same, so if a lesson fits apart from a small detail, leave it alone and explain the detail in the unit's introduction.
+- Give a lesson you rewrite a title that fits its new content. If a routine's `after` names a lesson you replaced, point it to the new one.
+- If you don't know something about their equipment, don't ask: cover the likely options briefly.
+- Leave `id`, `version` and `author` in the frontmatter as they are.
 - Keep video lines (they start with ▶) only where they still show the right thing. Never add or invent a video link.
 - Keep the course's language, unless the learner asks for another.'''),
       _teachingRules,

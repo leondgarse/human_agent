@@ -13,10 +13,10 @@ Features and release work for the app. 1.1.1 is on Google Play's internal testin
 - [~] **Adapt a course with AI.** The app builds a prompt from the course and what the learner says is different; they paste it into any AI app and paste the result back. (since 2026-12-24, Google Play app and package naming@Local)
   - Why: same skill, different equipment or level, e.g. Latte Art with a handheld milk frother instead of a steam wand.
   - Steps: save as the learner's own copy (course updates must not overwrite it), keep lesson ids and progress, check and preview, "fix this" prompt on errors, no invented video links.
+- [~] **Fix the bundled courses.** Freestyle: full-length swims and the endurance routine come before the arm stroke; add "first full length" and "find your weak spot" lessons. Guitar, Gym, Morning Routine and Work-Life Balance need routines; Gym needs strength progression. (since 2026-12-24, Google Play app and package naming@Local)
 
 ## Next
 - [ ] **Create a course with AI.** Same flow from a goal, level, time per week and equipment.
-- [ ] **Fix the bundled courses.** Freestyle: full-length swims and the endurance routine come before the arm stroke; add "first full length" and "find your weak spot" lessons. Guitar, Gym, Morning Routine and Work-Life Balance need routines; Gym needs strength progression.
 - [ ] **Reminders.** Local notification for the daily goal and due practice.
   - Steps: notification plugin, permission prompt on Android 13+, a time setting in Profile; check on a real phone.
 - [ ] **Practice log per drill.** History of reps, times and notes for each drill, with charts.
