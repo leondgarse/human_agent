@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/skill.dart';
+import '../services/backup_files.dart';
 import '../services/catalog.dart';
 import '../state/app_state.dart';
+import '../state/backup.dart';
 import '../state/progress.dart';
 import 'skill_editor.dart';
 import 'theme.dart';
@@ -103,7 +105,10 @@ class ProfileTab extends ConsumerWidget {
               textAlign: TextAlign.center,
               style: TextStyle(color: C.inkSoft),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
+            const _Heading('Backup'),
+            const _BackupPanel(),
+            const SizedBox(height: 24),
             Center(
               child: TextButton.icon(
                 icon: const Icon(Icons.restart_alt_rounded, color: C.bad),
@@ -138,6 +143,112 @@ class ProfileTab extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _BackupPanel extends ConsumerStatefulWidget {
+  const _BackupPanel();
+
+  @override
+  ConsumerState<_BackupPanel> createState() => _BackupPanelState();
+}
+
+class _BackupPanelState extends ConsumerState<_BackupPanel> {
+  bool _busy = false;
+
+  Future<void> _run(String failure, Future<void> Function() action) async {
+    setState(() => _busy = true);
+    try {
+      await action();
+    } on BackupException catch (e) {
+      if (mounted) showToast(context, e.message);
+    } catch (_) {
+      if (mounted) showToast(context, failure);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _export() => _run('Could not save the file.', () async {
+        final now = ref.read(clockProvider)();
+        final data = ref.read(appProvider).requireValue;
+        final saved = await ref
+            .read(backupFilesProvider)
+            .save(backupFileName(now), encodeBackup(data, now));
+        if (saved && mounted) showToast(context, 'Progress exported');
+      });
+
+  Future<void> _import() => _run('Could not open the file.', () async {
+        final text = await ref.read(backupFilesProvider).open();
+        if (text == null) return;
+        final backup = decodeBackup(text);
+        if (!mounted) return;
+        final current = ref.read(appProvider).requireValue;
+        final at = backup.exportedAt;
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: const Text('Replace your progress?'),
+            content: SingleChildScrollView(
+              child: Text(
+                'Backup${at == null ? '' : ' from ${dayKey(at)}'}:\n'
+                '${_summary(backup.data)}\n\n'
+                'On this device now:\n${_summary(current)}\n\n'
+                'Importing replaces everything on this device, including your '
+                'skills. This can’t be undone, so export first if you want to '
+                'keep it.',
+              ),
+            ),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(c, false),
+                  child: const Text('Cancel')),
+              TextButton(
+                  onPressed: () => Navigator.pop(c, true),
+                  child: const Text('Replace', style: TextStyle(color: C.bad))),
+            ],
+          ),
+        );
+        if (ok != true) return;
+        await ref.read(appProvider.notifier).restore(backup.data);
+        if (mounted) showToast(context, 'Progress imported');
+      });
+
+  static String _summary(AppData d) {
+    final lessons = d.completedLessons.values.fold(0, (a, b) => a + b.length);
+    return [
+      plural(d.installed.length, 'skill'),
+      plural(lessons, 'lesson done', 'lessons done'),
+      '${d.totalXp} XP',
+      plural(d.logs.length, 'log entry', 'log entries'),
+    ].join(', ');
+  }
+
+  @override
+  Widget build(BuildContext context) => Panel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Progress is only stored on this device. Export a file to back it '
+              'up or move it to another device.',
+              style: TextStyle(color: C.inkSoft, height: 1.4),
+            ),
+            const SizedBox(height: 14),
+            ChunkyButton(
+              label: 'Export progress',
+              icon: Icons.upload_file_rounded,
+              onPressed: _busy ? null : _export,
+            ),
+            const SizedBox(height: 10),
+            ChunkyButton(
+              label: 'Import progress',
+              icon: Icons.file_open_rounded,
+              outlined: true,
+              onPressed: _busy ? null : _import,
+            ),
+          ],
+        ),
+      );
 }
 
 class _Heading extends StatelessWidget {

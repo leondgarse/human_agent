@@ -29,6 +29,10 @@ Phone-first; desktop/web render a 520 px column. See README.md for the overview 
 - `lib/state/app_state.dart`: `appProvider` (AsyncNotifier, persisted as JSON under
   prefs key `hap.v2`), `installedSkillsProvider`, `currentSkillProvider`,
   `dueCountProvider`, `clockProvider` (override in tests to control "today").
+- `lib/state/backup.dart`: export/import file format (`encodeBackup`/`decodeBackup`, strict
+  validation, throws `BackupException`). `lib/services/backup_files.dart` opens the system
+  file dialogs (`backupFilesProvider`, override in tests). New persisted `AppData` fields
+  are included automatically; add checks for them in `_isValid`.
 - `lib/ui/`: `shell.dart` (tabs Learn/Today/Log/Explore/Profile, `tabProvider`),
   `learn_tab.dart` (path, plan banner, onboarding, skill switcher), `today_tab.dart`
   (routines + review), `log_tab.dart` (metric trends `TrendChart`, history),
