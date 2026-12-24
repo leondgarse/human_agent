@@ -33,7 +33,7 @@
         "water",
         "fitness"
       ],
-      "version": 2,
+      "version": 3,
       "lessons": 15,
       "drills": 21,
       "videos": 52,
@@ -52,7 +52,7 @@
         "music",
         "guitar"
       ],
-      "version": 1,
+      "version": 2,
       "lessons": 8,
       "drills": 9
     },
@@ -87,7 +87,7 @@
         "food",
         "hobby"
       ],
-      "version": 1,
+      "version": 2,
       "lessons": 12,
       "drills": 9,
       "videos": 32,

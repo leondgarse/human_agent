@@ -31,6 +31,8 @@ Optional intro shown on the skill's detail page.
 
 Optional unit description.
 
+Check: I can put my face in the water and float.   ← optional, see below
+
 ### Exhale underwater            ← a lesson (one node on the path)
 
 #### Learn                       ← a step: Learn, Quiz or Drill
@@ -65,6 +67,21 @@ Drill options go in braces at the end of the heading:
 | `reps` | `{reps: 10}` | Repetitions per set (shows a counter). |
 | `sets` | `{sets: 3}` | Number of sets. |
 | `time` | `{time: 30s}`, `{time: 2m}`, `{time: 1m30s}` | Timer per set. |
+
+### Unit checks
+
+A line starting with `Check:` under a unit heading says what someone can do who
+doesn't need the unit. Write it in the first person, as something they could test:
+
+```markdown
+## Breathing to the side
+
+Check: I can swim 25 m breathing to the side without lifting my head.
+```
+
+Learners who aren't beginners tick these under **My level**. The lessons in ticked
+units count as known: they unlock what follows, earn no XP and aren't practised.
+Units without a check show their title instead.
 
 ### Videos
 

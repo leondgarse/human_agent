@@ -2,7 +2,7 @@
 id: guitar_basics
 name: Guitar Basics
 description: Learn four open chords, a strumming pattern and play your first song.
-version: 1
+version: 2
 author: leondgarse
 icon: 🎸
 color: "#F97316"
@@ -18,6 +18,8 @@ gets you holding the guitar, tuning it, changing chords smoothly and strumming i
 Ten minutes a day beats an hour once a week: your fingers learn while you sleep.
 
 ## Getting started
+
+Check: I can name the six strings and tune them.
 
 ### Hold the guitar
 
@@ -66,6 +68,8 @@ Tune every string with a tuner app, from the 6th (low E) to the 1st (high E). Th
 check them all once more, because adjusting one string slightly changes the others.
 
 ## Your first chords
+
+Check: I can change between Em, C, G and D without stopping.
 
 ### Read a chord diagram
 
@@ -143,6 +147,8 @@ The hardest change for most beginners. Move all fingers together as one shape.
 
 ## Rhythm
 
+Check: I can strum D-DU-UDU in steady time.
+
 ### Steady down strums
 
 #### Learn
@@ -181,6 +187,8 @@ On the beats where you don't strike the strings, what does your strumming hand d
 Play D-DU-UDU on Em for two minutes without stopping. Slow is fine; steady is the goal.
 
 ## Your first song
+
+Check: I can play a four-chord song from start to finish.
 
 ### Play a four-chord progression
 

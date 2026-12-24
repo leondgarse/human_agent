@@ -99,7 +99,7 @@ x
       final d = AppData(completedLessons: {'s': {'one'}});
       expect(d.nextLesson(skill)!.id, 'two');
       expect(d.isLessonUnlocked(skill, skill.lessons[1]), isTrue);
-      expect(d.lessonsDone(skill), 1);
+      expect(d.lessonsPassed(skill), 1);
       final all = AppData(completedLessons: {'s': {'one', 'two'}});
       expect(all.nextLesson(skill), isNull);
     });

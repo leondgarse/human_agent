@@ -121,6 +121,10 @@ class AppData {
   /// skillId → completed lesson ids.
   final Map<String, Set<String>> completedLessons;
 
+  /// skillId → lessons the learner says they already know. They unlock what
+  /// follows, but earn no XP and aren't practised.
+  final Map<String, Set<String>> knownLessons;
+
   /// practiceKey → review schedule.
   final Map<String, ReviewState> reviews;
 
@@ -135,6 +139,7 @@ class AppData {
     this.installed = const {},
     this.currentSkillId,
     this.completedLessons = const {},
+    this.knownLessons = const {},
     this.reviews = const {},
     this.xpByDay = const {},
     this.dailyGoal = 20,
@@ -146,6 +151,7 @@ class AppData {
     String? currentSkillId,
     bool clearCurrentSkill = false,
     Map<String, Set<String>>? completedLessons,
+    Map<String, Set<String>>? knownLessons,
     Map<String, ReviewState>? reviews,
     Map<String, int>? xpByDay,
     int? dailyGoal,
@@ -156,6 +162,7 @@ class AppData {
         currentSkillId: currentSkillId ??
             (clearCurrentSkill ? null : this.currentSkillId),
         completedLessons: completedLessons ?? this.completedLessons,
+        knownLessons: knownLessons ?? this.knownLessons,
         reviews: reviews ?? this.reviews,
         xpByDay: xpByDay ?? this.xpByDay,
         dailyGoal: dailyGoal ?? this.dailyGoal,
@@ -171,22 +178,31 @@ class AppData {
   bool isLessonDone(String skillId, String lessonId) =>
       completedLessons[skillId]?.contains(lessonId) ?? false;
 
-  int lessonsDone(Skill skill) => skill.lessons
-      .where((l) => isLessonDone(skill.id, l.id))
+  /// Marked "I already know this" and not done since.
+  bool isLessonKnown(String skillId, String lessonId) =>
+      !isLessonDone(skillId, lessonId) &&
+      (knownLessons[skillId]?.contains(lessonId) ?? false);
+
+  /// Done or already known: the learner is past it.
+  bool isLessonPassed(String skillId, String lessonId) =>
+      isLessonDone(skillId, lessonId) || isLessonKnown(skillId, lessonId);
+
+  int lessonsPassed(Skill skill) => skill.lessons
+      .where((l) => isLessonPassed(skill.id, l.id))
       .length;
 
-  /// First lesson not yet completed (lessons unlock in order), or null when
-  /// the whole skill is done.
+  /// First lesson not yet passed (lessons unlock in order), or null when the
+  /// whole skill is.
   Lesson? nextLesson(Skill skill) {
     for (final l in skill.lessons) {
-      if (!isLessonDone(skill.id, l.id)) return l;
+      if (!isLessonPassed(skill.id, l.id)) return l;
     }
     return null;
   }
 
-  /// A lesson is open if it is done or it is the next one.
+  /// A lesson is open if it is passed or it is the next one.
   bool isLessonUnlocked(Skill skill, Lesson lesson) =>
-      isLessonDone(skill.id, lesson.id) || nextLesson(skill)?.id == lesson.id;
+      isLessonPassed(skill.id, lesson.id) || nextLesson(skill)?.id == lesson.id;
 
   /// Consecutive days with XP, ending today, or yesterday if nothing yet today.
   int streak(String today) {
@@ -231,7 +247,7 @@ class AppData {
 
   bool isRoutineUnlocked(Skill skill, Routine routine) =>
       routine.afterLessonId == null ||
-      isLessonDone(skill.id, routine.afterLessonId!);
+      isLessonPassed(skill.id, routine.afterLessonId!);
 
   /// Days of the current week (Mon–Sun) on which [routine] was done.
   Set<String> routineDaysThisWeek(String skillId, Routine routine, String today) {
@@ -274,6 +290,8 @@ class AppData {
         'installed': installed,
         'current': currentSkillId,
         'completed': completedLessons.map((k, v) => MapEntry(k, v.toList())),
+        if (knownLessons.isNotEmpty)
+          'known': knownLessons.map((k, v) => MapEntry(k, v.toList())),
         'reviews': reviews.map((k, v) => MapEntry(k, v.toJson())),
         'xp': xpByDay,
         'goal': dailyGoal,
@@ -287,6 +305,10 @@ class AppData {
       currentSkillId: j['current'] as String?,
       completedLessons: {
         for (final e in (j['completed'] as Map? ?? {}).entries)
+          e.key as String: Set<String>.from(e.value as List),
+      },
+      knownLessons: {
+        for (final e in (j['known'] as Map? ?? {}).entries)
           e.key as String: Set<String>.from(e.value as List),
       },
       reviews: {

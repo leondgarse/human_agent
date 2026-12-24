@@ -14,6 +14,7 @@ Phone-first; desktop/web render a 520 px column. See README.md for the overview 
   (`Learn|Read|Tip|学习`, `Quiz|Question|测验`, `Drill|Practice|Exercise|练习`, optional
   `: title`, drill attrs `{reps, sets, time, log}`). Headings inside ``` fences are ignored.
   Video lines `▶ [caption](url) {to: m:ss}` become `SkillStep.videos` (start from `t=`).
+  A `Check: …` line under a unit → `SkillUnit.check`.
   Frontmatter `metrics:` → `Skill.metrics`. A `## Routines` section (not a unit) holds
   `### Title {every: day|week, times, after: lesson-id, log: ids}` → `Skill.routines`.
 - `lib/services/skill_index.dart` + `tool/build_index.dart`: validate `skills/*.md`, write
@@ -47,7 +48,10 @@ Phone-first; desktop/web render a 520 px column. See README.md for the overview 
 - Progress keys: lesson ids are slugs of titles; practice keys are
   `skillId/lessonId/stepIndex`. Renaming lessons or reordering steps orphans progress,
   so tell skill authors to use `{id: …}`.
-- Lessons unlock strictly in order (`AppData.nextLesson`).
+- Lessons unlock in order (`AppData.nextLesson`), counting *passed* lessons: done, or marked
+  known (`knownLessons`, set in `ui/level_sheet.dart` or a lesson's sheet). Known lessons earn
+  no XP and stay out of the practice deck, so use `isLessonDone` there and `isLessonPassed`
+  for unlocking and progress.
 - XP: lesson 10 (+5 perfect, replay 5), practice item 2, routine 10, free log entry 5,
   values logged inside a lesson 0.
 - Videos open externally (`url_launcher`); there is no in-app player.

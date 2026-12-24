@@ -89,7 +89,7 @@ class ProfileTab extends ConsumerWidget {
             const SizedBox(height: 24),
             const _Heading('My skills'),
             for (final s in skills) ...[
-              _MySkillRow(skill: s, done: data.lessonsDone(s)),
+              _MySkillRow(skill: s, done: data.lessonsPassed(s)),
               const SizedBox(height: 10),
             ],
             const SizedBox(height: 6),

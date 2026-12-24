@@ -76,6 +76,21 @@ class AppNotifier extends AsyncNotifier<AppData> {
         dailyGoal: _data.dailyGoal,
       ));
 
+  /// Marks lessons as already known, or takes the mark off.
+  Future<void> setKnown(String skillId,
+      {Iterable<String> add = const [], Iterable<String> remove = const []}) {
+    final ids = {...?_data.knownLessons[skillId]}
+      ..removeAll(remove)
+      ..addAll(add.where((id) => !_data.isLessonDone(skillId, id)));
+    final known = {..._data.knownLessons};
+    if (ids.isEmpty) {
+      known.remove(skillId);
+    } else {
+      known[skillId] = ids;
+    }
+    return _save(_data.copyWith(knownLessons: known));
+  }
+
   /// Marks a lesson complete and schedules its quizzes/drills.
   ///
   /// [results] maps step index → rating; a step missing from it (e.g. a drill

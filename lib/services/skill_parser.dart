@@ -195,6 +195,10 @@ class SkillParser {
     return (rest, videos);
   }
 
+  /// `Check: I can …` in a unit's description: skip the unit if you can.
+  static final _checkLine =
+      RegExp(r'^\s*(?:check|自测)\s*[:：]\s*(\S.*?)\s*$', caseSensitive: false);
+
   static const _routineWords = {'routine', 'routines', 'training plan', '日常', '训练计划'};
 
   // ── Body ───────────────────────────────────────────────────────────────────
@@ -314,7 +318,15 @@ class SkillParser {
         } else if (inRoutines) {
           // Text under `## Routines` before the first routine is ignored.
         } else if (units.isNotEmpty) {
-          units.last.description.add(raw);
+          final check = inFence ? null : _checkLine.firstMatch(raw);
+          if (check == null) {
+            units.last.description.add(raw);
+          } else if (units.last.check != null) {
+            throw SkillFormatException(
+                'Unit "${units.last.title}" has two `Check:` lines.', lineNo);
+          } else {
+            units.last.check = check.group(1);
+          }
         } else if (title != null) {
           intro.add(raw);
         }
@@ -404,6 +416,7 @@ class SkillParser {
             SkillUnit(
               title: u.title,
               description: u.description.join('\n').trim(),
+              check: u.check,
               lessons: List.unmodifiable(u.lessons),
             ),
       ],
@@ -514,6 +527,7 @@ class _Body {
 class _UnitBuilder {
   final String title;
   final description = <String>[];
+  String? check;
   final lessons = <Lesson>[];
   _UnitBuilder(this.title);
 }

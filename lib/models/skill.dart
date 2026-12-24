@@ -256,11 +256,16 @@ class Routine {
 class SkillUnit {
   final String title;
   final String description;
+
+  /// What someone can do who doesn't need this unit, e.g. "I can swim 25 m
+  /// breathing to the side." Null if the author didn't write one.
+  final String? check;
   final List<Lesson> lessons;
 
   const SkillUnit({
     required this.title,
     required this.description,
+    this.check,
     required this.lessons,
   });
 }

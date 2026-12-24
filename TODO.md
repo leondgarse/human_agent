@@ -7,15 +7,21 @@ Features and release work for the app. 1.1.1 is on Google Play's internal testin
 - [~] **Export and import progress.** All progress as a JSON file, for backup and moving devices. (since 2026-12-24, Google Play app and package naming@Local)
   - Why: progress lives only on the device; changing the app id already left old installs behind.
   - Steps: `AppData.toJsonString` / `fromJsonString` exist; needs file save/pick, validation and a confirm before replacing.
+- [~] **Start at your level.** A "can you do this?" check per unit picks the first lesson; "I already know this" on any lesson. (since 2026-12-24, Google Play app and package naming@Local)
+  - Why: lessons unlock strictly in order, so someone with basics must click through all of them.
+  - Known lessons unlock what follows, earn no XP and stay out of the practice deck.
 
 ## Next
+- [ ] **Adapt a course with AI.** The app builds a prompt from the course and what the learner says is different; they paste it into any AI app and paste the result back.
+  - Why: same skill, different equipment or level, e.g. Latte Art with a handheld milk frother instead of a steam wand.
+  - Steps: save as the learner's own copy (course updates must not overwrite it), keep lesson ids and progress, check and preview, "fix this" prompt on errors, no invented video links.
+- [ ] **Create a course with AI.** Same flow from a goal, level, time per week and equipment.
+- [ ] **Fix the bundled courses.** Freestyle: full-length swims and the endurance routine come before the arm stroke; add "first full length" and "find your weak spot" lessons. Guitar, Gym, Morning Routine and Work-Life Balance need routines; Gym needs strength progression.
 - [ ] **Reminders.** Local notification for the daily goal and due practice.
   - Steps: notification plugin, permission prompt on Android 13+, a time setting in Profile; check on a real phone.
 - [ ] **Practice log per drill.** History of reps, times and notes for each drill, with charts.
   - Why: the Log tab already covers sessions and metrics; drills only save a value when they have a `log` metric.
 - [ ] **Inline video player.** Play lesson and drill videos in the app; they open externally now.
-- [ ] **Review course design.** Check that each skill in `skills/` builds up logically: lesson order, step size, drills and practice.
-  - Why: the owner wants better-structured courses before going public (2026-12-24).
 - [ ] **Structured skill editor.** Forms for units, lessons and steps, next to the Markdown editor.
 
 ## Later

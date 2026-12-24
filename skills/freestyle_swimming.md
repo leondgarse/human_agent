@@ -2,7 +2,7 @@
 id: freestyle_swimming
 name: Freestyle Swimming
 description: From breathing out underwater to 400 m of relaxed front crawl, with video for every step and a training log.
-version: 2
+version: 3
 author: leondgarse
 icon: 🏊
 color: "#0EA5E9"
@@ -43,6 +43,8 @@ enduranceID, SwimLifeGuru, Skills N' Talents, MJ swim and Lswim; the written gui
 also draws on the U.S. Masters Swimming freestyle guides.
 
 ## Water comfort
+
+Check: I can glide off the wall lying flat, breathing out underwater.
 
 Relax with your face in the water. Tension and held breath are what make beginners sink.
 
@@ -142,6 +144,8 @@ kickboard. One width per rep.
 
 ## Kick and rotate
 
+Check: I can kick a full length face down and roll evenly onto both sides.
+
 The legs are for balance more than speed. Rotation is where the power comes from.
 
 ### Flutter kick
@@ -208,6 +212,8 @@ staying narrow. Use fins if you are struggling to move.
 ▶ [转肩训练 (Chinese: rotation drill)](https://www.youtube.com/watch?v=U6BOhpSKK8o&t=135s) {to: 4:20}
 
 ## Breathing to the side
+
+Check: I can swim 25 m breathing to the side without lifting my head.
 
 Breathing is what usually breaks a stroke. Make it fast, low, and part of the roll.
 
@@ -282,6 +288,8 @@ breathe whenever you want to.
 ▶ [Breath-control set (adapt it to your level)](https://www.youtube.com/watch?v=Md8TCuojhO0&t=472s) {to: 9:19}
 
 ## The arm stroke
+
+Check: My hands enter in line with my shoulders and I pull with a bent elbow.
 
 Entry, catch, pull, finish, recovery. Most of the propulsion is under the water.
 
@@ -371,6 +379,8 @@ forward into the entry in line with your shoulder.
 
 ## Putting it together
 
+Check: I can swim 400 m without stopping, at an easy, even pace.
+
 Timing, efficiency, and building up to a continuous swim.
 
 ### Timing: front quadrant
@@ -453,6 +463,8 @@ You want to swim 400 m without stopping. Which plan works best?
 > Even pacing and gradual build-up beat all-out attempts, and good technique makes the distance easier.
 
 ## Getting faster
+
+Check: I can change speed on purpose and keep my stroke long.
 
 Optional, once you can swim a few hundred metres comfortably.
 
