@@ -67,6 +67,9 @@ class AppNotifier extends AsyncNotifier<AppData> {
 
   Future<void> setDailyGoal(int xp) => _save(_data.copyWith(dailyGoal: xp));
 
+  /// Replaces everything with [data], e.g. from an imported backup.
+  Future<void> restore(AppData data) => _save(data);
+
   Future<void> resetProgress() => _save(AppData(
         installed: _data.installed,
         currentSkillId: _data.currentSkillId,
